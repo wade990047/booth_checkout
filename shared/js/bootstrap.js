@@ -10,3 +10,5 @@ window.addEventListener('storage',e=>{if(e.key===KEY){try{const next=JSON.parse(
 render();
 
 window.addEventListener('beforeunload',e=>{if(hasUnsavedPageChanges()){e.preventDefault();e.returnValue=''}});
+
+startFirstVisitTour();

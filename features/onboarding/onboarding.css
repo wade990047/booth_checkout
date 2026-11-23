@@ -1,0 +1,19 @@
+#firstVisitTour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;color:#193e36;box-shadow:none}
+#firstVisitTour::backdrop{background:transparent;backdrop-filter:none}
+#firstVisitTour .tour-focus{position:fixed;box-sizing:border-box;border:3px solid #b9f7cf;border-radius:12px;box-shadow:0 0 0 5px rgba(185,247,207,.25),0 0 0 9999px rgba(12,30,26,.62);pointer-events:none;background:transparent}
+#firstVisitTour:has(.tour-focus[hidden]){background:rgba(12,30,26,.62)}
+#firstVisitTour .tour-card{position:fixed;box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 70px #0006;text-align:left}
+#firstVisitTour .tour-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#60766e}
+#firstVisitTour button{font:inherit;cursor:pointer;white-space:normal;border:1px solid #d9e3de;border-radius:9px;background:#fff;color:#285b4d;padding:10px 14px;min-height:44px}
+#firstVisitTour button.primary{background:#285b4d;color:#fff;border-color:#285b4d}
+#firstVisitTour button:disabled{opacity:.4;cursor:default}
+#firstVisitTour button:focus-visible{outline:3px solid #b68423;outline-offset:3px}
+#firstVisitTour .tour-heading button{border:0;padding:6px;font-size:12px}
+#firstVisitTour .tour-progress{display:flex;gap:5px;margin:14px 0 20px}
+#firstVisitTour .tour-progress span{height:4px;flex:1;background:#e6ede9;border-radius:4px}
+#firstVisitTour .tour-progress .filled{background:#285b4d}
+#firstVisitTour small{color:#60766e;font-size:12px}
+#firstVisitTour h2{font-size:22px;line-height:1.4;margin:8px 0 12px;color:#193e36}
+#firstVisitTour p{font-size:14px;line-height:1.85;margin:0 0 24px;color:#496158;overflow-wrap:anywhere}
+#firstVisitTour .tour-actions{display:flex;justify-content:space-between;gap:12px}
+@media(max-width:500px){#firstVisitTour .tour-card{padding:18px}#firstVisitTour h2{font-size:20px}}
