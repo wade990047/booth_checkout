@@ -4,7 +4,8 @@
 
 小攤日常是以 HTML、CSS、JavaScript 製作的攤位收銀工具，提供商品選購、庫存總覽、分類管理、交易紀錄、營收統計、優惠活動與頁面設計七個功能頁面。金額以新臺幣（NT$）計算。
 
-- **正式網站：** https://wade990047.github.io/booth_checkout/
+- **介紹首頁：** https://wade990047.github.io/booth_checkout/pages/home/
+- **結帳系統（原網址）：** https://wade990047.github.io/booth_checkout/
 - **範例資料：** [data/examples/](data/examples/)（[JSON 檔案](data/examples/booth-example.json) · [範例說明](data/examples/README.md)）
 - **適用方式：** 單一裝置、單一瀏覽器進行收銀。
 - **資料保存：** 商品、圖片、庫存、交易、優惠與設計儲存在目前瀏覽器。

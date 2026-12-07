@@ -1,0 +1,198 @@
+[
+  {
+    "id": "home-launch-20261208",
+    "date": "2026-12-08",
+    "title": "全新介紹首頁與完整更新紀錄",
+    "description": "新增真實操作畫面、七大功能介紹、優惠範例、常見問題與範例資料下載；完整保留歷史更新，後續版本紀錄會自動同步到首頁。原本結帳網址保持不變。",
+    "status": "published"
+  },
+  {
+    "id": "6529990",
+    "date": "2026-11-23",
+    "title": "初次使用導覽與選單排序",
+    "description": "加入首次使用導覽，介紹資料備份與七大功能；調整左側選單順序。",
+    "status": "published"
+  },
+  {
+    "id": "d0b4c43",
+    "date": "2026-11-12",
+    "title": "營收統計與滿額折抵",
+    "description": "新增營收、成本與利潤統計；滿額折抵依倍數重複計算，並可排除指定商品。",
+    "status": "published"
+  },
+  {
+    "id": "215dc1c",
+    "date": "2026-11-11",
+    "title": "優惠商品依編號排序",
+    "description": "優惠設定中的商品選單與活動說明，統一按商品編號自然排序。",
+    "status": "published"
+  },
+  {
+    "id": "4139a12",
+    "date": "2026-11-11",
+    "title": "分類編輯與未儲存提醒",
+    "description": "分類可設定顯示於選購頁，直接修改名稱與編號；分類管理及頁面設計加入未儲存提醒。",
+    "status": "published"
+  },
+  {
+    "id": "83ff406",
+    "date": "2026-11-10",
+    "title": "購物袋與結帳重新合併",
+    "description": "移除實收、找零欄位，將結帳資訊合併回購物袋。這是目前採用的結帳方式。",
+    "status": "published"
+  },
+  {
+    "id": "dea1954",
+    "date": "2026-11-10",
+    "title": "結帳資訊獨立分區",
+    "description": "曾將付款資訊移到購物袋右側的獨立區塊；此版面已被同日後續版本取代。",
+    "status": "published"
+  },
+  {
+    "id": "88f2c91",
+    "date": "2026-11-10",
+    "title": "實收與找零紀錄",
+    "description": "曾加入實收金額與找零欄位；此功能已於同日後續版本移除，目前不提供。",
+    "status": "published"
+  },
+  {
+    "id": "646dbdf",
+    "date": "2026-11-09",
+    "title": "允許建立無分類商品",
+    "description": "建立商品時不必指定分類，可先上架，再整理歸屬。",
+    "status": "published"
+  },
+  {
+    "id": "32dbdc5",
+    "date": "2026-11-09",
+    "title": "停用過往輸入提示",
+    "description": "關閉應用程式輸入欄位的瀏覽器自動完成提示。",
+    "status": "published"
+  },
+  {
+    "id": "681234c",
+    "date": "2026-11-09",
+    "title": "補齊分類管理說明",
+    "description": "操作手冊的目錄與功能說明正式納入分類管理。",
+    "status": "published"
+  },
+  {
+    "id": "f8ce9d3",
+    "date": "2026-11-09",
+    "title": "交易備註",
+    "description": "每筆交易可新增與修改備註，保留對帳時需要的補充資訊。",
+    "status": "published"
+  },
+  {
+    "id": "bcc5fad",
+    "date": "2026-11-08",
+    "title": "修正中文輸入法",
+    "description": "保留注音等輸入法的組字過程，確認文字後才更新輸入結果。",
+    "status": "published"
+  },
+  {
+    "id": "c6b7e41",
+    "date": "2026-11-08",
+    "title": "新增分類管理頁面",
+    "description": "集中新增、刪除與批量管理分類，查詢分類內商品，調整或移動商品歸屬。",
+    "status": "published"
+  },
+  {
+    "id": "cf5787a",
+    "date": "2026-11-08",
+    "title": "商品支援多個分類",
+    "description": "商品可同時屬於多個分類，並選擇繼承的分類編號；移除印製庫存欄位。",
+    "status": "published"
+  },
+  {
+    "id": "f0477de",
+    "date": "2026-11-08",
+    "title": "標示範例資料位置",
+    "description": "於操作手冊補上可匯入範例的位置，方便初次試用。",
+    "status": "published"
+  },
+  {
+    "id": "3d7b43d",
+    "date": "2026-11-08",
+    "title": "新增可匯入範例",
+    "description": "提供範例 JSON 與六種優惠活動範例，協助理解商品及優惠設定。",
+    "status": "published"
+  },
+  {
+    "id": "ed8bc56",
+    "date": "2026-11-08",
+    "title": "優惠依條件重複計算",
+    "description": "第 n 件優惠每組重複計算；滿額贈按消費倍數贈送，套組每件折扣都需符合搭配條件。",
+    "status": "published"
+  },
+  {
+    "id": "df39c8a",
+    "date": "2026-11-08",
+    "title": "精簡操作手冊",
+    "description": "移除與使用者操作無關的開發工作流程，讓說明聚焦網站功能。",
+    "status": "published"
+  },
+  {
+    "id": "28888f2",
+    "date": "2026-11-08",
+    "title": "更新管理與編號說明",
+    "description": "補充商品管理、分類、購買數量及編號調整的操作方式。",
+    "status": "published"
+  },
+  {
+    "id": "3e43122",
+    "date": "2026-11-08",
+    "title": "商品管理與編號改善",
+    "description": "加入分類篩選與直接輸入購買數量；改善自動編號、重複編號處理及刪除商品後的優惠清理。",
+    "status": "published"
+  },
+  {
+    "id": "3765a55",
+    "date": "2026-11-08",
+    "title": "庫存批量操作",
+    "description": "加入庫存歸零、批量刪除、展示品販售切換與所選商品 CSV 匯出；清除全部交易需雙重確認。",
+    "status": "published"
+  },
+  {
+    "id": "acc6751",
+    "date": "2026-11-07",
+    "title": "新增介面語言",
+    "description": "頁面設計加入 English 與日本語，並可設定預設使用語言。",
+    "status": "published"
+  },
+  {
+    "id": "95d3607",
+    "date": "2026-11-06",
+    "title": "分類刪除與展示品販售",
+    "description": "可移除分類，並為各商品設定是否販售展示品；關閉後庫存為 0 即停止販售。",
+    "status": "published"
+  },
+  {
+    "id": "c760d74",
+    "date": "2026-11-06",
+    "title": "調整說明文件",
+    "description": "整理 README 內容與呈現方式，改善操作說明的閱讀。",
+    "status": "published"
+  },
+  {
+    "id": "9d191a8",
+    "date": "2026-11-06",
+    "title": "完整繁體中文操作手冊",
+    "description": "加入各功能頁面的操作說明，以及不同優惠活動的設定方式。",
+    "status": "published"
+  },
+  {
+    "id": "8e256b3",
+    "date": "2026-11-06",
+    "title": "首次公開前端網站",
+    "description": "公開小攤日常前端網站，建立 GitHub Pages 自動部署流程。",
+    "status": "published"
+  },
+  {
+    "id": "77bc4d8",
+    "date": "2026-11-06",
+    "title": "建立專案",
+    "description": "建立儲存庫，作為後續網站版本的起點。",
+    "status": "published"
+  }
+]
