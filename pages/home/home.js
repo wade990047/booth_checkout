@@ -34,9 +34,7 @@ function selectFeature(key) {
   document.querySelector('#feature-rules').textContent = data[4];
   const image = document.querySelector('#feature-image');
   clearMediaError(image);
-  image.src = 'assets/' + (selected === 'shop' ? 'shop-products' : selected) + '.webp';
-  image.alt = data[0] + (selected === 'shop' ? '商品區局部畫面，範例資料' : '實際介面，範例資料');
-  if(selected === 'shop') {image.width = 880; image.height = 700;} else {image.width = 1440; image.height = 1000;}
+  image.src = 'assets/art-' + selected + '.svg';
   const zoom = document.querySelector('#feature-zoom');
   zoom.dataset.image = selected; zoom.dataset.caption = data[0]; zoom.href = 'assets/' + selected + '.webp';
   syncControls();
