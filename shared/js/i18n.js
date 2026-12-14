@@ -2024,7 +2024,7 @@ Object.assign(uiDictionary,{
  '全部期間':['All dates','全期間'],'今天':['Today','今日'],'從 ':['From ','開始 '],'至 ':['To ','終了 '],'單號、商品、編號或備註':['Order, product, SKU, note','注文番号・商品・品番・メモ'],'搜尋訂單':['Search orders','注文検索'],
  '符合條件的整單金額':['Matching order totals','該当注文の合計'],'沒有符合的交易':['No matching orders','該当する取引なし'],
  '期間整單金額':['All orders in period','期間中の全注文額'],'下方只計入符合篩選的商品':['Below: matching products only','以下は対象商品のみ'],
- '營收扣整批印製成本':['Sales less batch cost','売上－印刷費総額'],'儲存全部成本':['Save all costs','全費用を保存'],'未儲存成本':['Unsaved costs','未保存の費用'],
+ '儲存全部成本':['Save all costs','全費用を保存'],'未儲存成本':['Unsaved costs','未保存の費用'],
  '整批成本不按日期分攤，請勿加總不同期間的利潤。':['Batch costs are not prorated. Do not add profits across periods.','印刷費は期間ごとに配分されません。期間別の利益は合算しないでください。'],
  '請先儲存修改':['Save your edits first','先に変更を保存してください'],'請先結束試用':['Exit the demo first','デモを終了してください'],'確認變更商品編號？':['Change these SKUs?','商品番号を変更しますか？'],'同步更新交易筆數':['Orders affected','対象取引数'],
  '新分類與編號將隨商品一起儲存。':['New categories and codes save with this product.','新しいカテゴリと番号は商品と一緒に保存します。'],
@@ -2035,6 +2035,16 @@ Object.assign(uiDictionary,{
 });
 Object.assign(uiDictionary,{'調整庫存':['Adjust stock','在庫調整'],' ＋ 展示 1':[' + 1 display',' ＋ 展示 1'],'請填寫正確庫存':['Check stock','在庫を確認してください']});
 Object.assign(uiDictionary,{'編輯優惠碼':['Edit coupon','クーポン編集'],'刪除優惠碼？':['Delete coupon?','クーポンを削除しますか？'],'請確認優惠碼與折抵數值':['Check code and value','コードと割引額を確認してください']});
+Object.assign(uiDictionary,{
+ '結帳未儲存，購物袋已保留。請檢查儲存空間或其他分頁。':['Order not saved. Bag retained. Check storage or other tabs.','保存できません。カートを保持しました。空き容量や他のタブを確認してください。'],
+ '拿桌上展示品':['Use display item','展示品を渡す'],'展示品已售':['Display sold','展示品販売済み'],'展示品可售 1':['1 display available','展示品 1 点販売可'],'展示品不販售':['Display unavailable','展示品は非売品'],
+ '一般庫存不含展示品':['Regular stock excludes display items','通常在庫には展示品を含みません'],'合計可售':['Sellable','販売可能数'],'一般剩餘':['Regular stock','通常在庫'],
+ '顯示欄位與庫存說明':['Columns and stock guide','列と在庫の説明'],'一般庫存不含展示品。另有一件展示品可售時，請開啟販售展示品。展示品已售時，一般剩餘以 0 計。':['Regular stock excludes the display unit. Enable display sales for one extra unit. A sold display leaves zero regular stock.','通常在庫に展示品は含みません。展示品を販売する場合は有効にしてください。展示品の販売後は通常在庫がゼロになります。'],
+ '這筆訂單將變更':['This order will change','注文内容が変更されます'],'這筆訂單已變更':['Order changed','注文内容が変更されました'],'待核對':['Review','要確認'],'返回調整庫存':['Adjust stock','在庫を再調整'],'確認變更':['Accept changes','変更を確認'],'請先確認變更':['Review changes first','変更を確認してください'],'取消可返回修改':['Cancel to revise','キャンセルで編集に戻る'],'已移除':['Removed','削除済み'],'請重新套用優惠碼':['Reapply coupon','クーポンを再適用'],'請回現場結帳核對':['Review at checkout','会計で確認してください'],
+ '上一筆':['Last order','前回の注文'],'已記錄':['Recorded','記録済み'],'查看明細':['Details','詳細'],'清除篩選':['Clear filters','絞り込み解除'],'已省':['Saved','割引額'],'＋ 備註':['+ Note','＋ メモ'],'點選商品，開始這筆交易。':['Select a product to start.','商品を選択してください。'],'更多操作':['More actions','その他'],
+ '每單不限組數':['Unlimited sets per order','注文ごとのセット数制限なし'],'編輯活動':['Edit offer','特典を編集'],'顯示於現場結帳上方':['Show at checkout','会計画面に表示'],'試用資料僅暫存於此頁，離開試用即清除。匯出僅包含範例資料。':['Demo data lasts only for this session. Exports include demo data only.','デモ終了時にデータは消去されます。書き出し対象はデモデータのみです。'],
+ '明細':['Details','詳細'],'調整':['Adjust','調整'],'試用不會改動原有資料，按「結束試用」即可退出。':['Demo leaves your data unchanged. Select Exit demo to return.','元のデータに影響しません。デモを終了すると戻ります。']
+});
 const uiPattern=new RegExp(Object.keys(uiDictionary).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'g');
 function ui(text,language=currentLanguage()){
  if(typeof text!=='string'||normalizeLanguage(language)==='zh-Hant')return text;

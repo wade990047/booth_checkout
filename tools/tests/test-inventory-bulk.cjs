@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const product=(id,sku,initial=5)=>({id,sku,name:id,category:'C',price:100,initial,printed:20,sellDisplay:true,offer:null,requires:[]});
 const d={products:[product('a','10'),product('b','2'),product('c','1',0)],transactions:[{number:3,items:[{id:'a',qty:2},{id:'c',qty:1}]}],promotions:[],coupons:[],categories:['C']};
 const original=JSON.stringify(d),zero=L.zeroInventory(d);
-assert.deepEqual(zero.products.map(p=>L.stock(zero,p)),[0,0,0]);assert.equal(zero.products[0].initial,2);assert.equal(zero.products[0].printed,20);assert.deepEqual(zero.transactions,d.transactions);assert.equal(JSON.stringify(d),original);assert.equal(L.availableStock(zero,zero.products[0]),1);
+assert.deepEqual(zero.products.map(p=>L.stock(zero,p)),[0,0,-1]);assert.equal(L.availableStock(zero,zero.products[2]),0);assert.equal(zero.products[0].initial,2);assert.equal(zero.products[0].printed,20);assert.deepEqual(zero.transactions,d.transactions);assert.equal(JSON.stringify(d),original);assert.equal(L.availableStock(zero,zero.products[0]),1);
 const off=L.bulkDisplaySetting(zero,['a','b'],false);assert.equal(L.availableStock(off,off.products[0]),0);assert.equal(off.products[2].sellDisplay,true);assert.equal(zero.products[0].sellDisplay,true);
 assert.throws(()=>L.deleteSelectedProducts(d,['b','a']),/交易/);assert.equal(d.products.length,3);assert.deepEqual(L.deleteSelectedProducts(d,['b']).products.map(p=>p.id),['a','c']);
 for(const rule of [{id:'r',productId:'b'},{id:'r',requires:[{id:'b',qty:1}]},{id:'r',productIds:['b']}]){const bound={...d,promotions:[rule]};assert.equal(L.deleteSelectedProducts(bound,['b']).products.some(p=>p.id==='b'),false)}

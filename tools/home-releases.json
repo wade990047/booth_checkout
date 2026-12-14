@@ -1,5 +1,12 @@
 [
   {
+    "id": "checkout-review",
+    "status": "published",
+    "date": "2026-12-14",
+    "title": "訂單變更核對與手機連續結帳",
+    "description": "庫存或優惠影響訂單時，結帳前可核對差異。一般庫存與展示品分開顯示，手機結帳後可直接接下一單。商品卡高度與數量按鈕對齊，營收報表和 CSV 欄名統一為「利潤」。"
+  },
+  {
     "id": "operator-workspace",
     "status": "published",
     "date": "2026-12-14",

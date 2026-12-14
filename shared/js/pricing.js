@@ -97,7 +97,7 @@ function resolveGiftCart(db,manual,declined=new Set()){
 }
 
 function sortProductItems(items){return [...items].sort((a,b)=>String(a.sku).localeCompare(String(b.sku),'zh-TW',{numeric:true})||String(a.id).localeCompare(String(b.id)))}
-function zeroInventory(data){const next=structuredClone(data);for(const p of next.products)p.initial=sold(next,p.id);return next}
+function zeroInventory(data){const next=structuredClone(data);for(const p of next.products){if(stock(data,p)>=0)p.initial=sold(next,p.id)}return next}
 function bulkDisplaySetting(data,ids,enabled){const chosen=new Set(ids),next=structuredClone(data);for(const p of next.products)if(chosen.has(p.id))p.sellDisplay=enabled;return next}
 function productDeletionReason(data,id){
  if(data.transactions.some(t=>t.items.some(i=>i.id===id)))return '此商品已有交易，請先刪除相關交易再刪除商品';
