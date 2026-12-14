@@ -1,21 +1,70 @@
 // shared/js/shell.js
 
-function render(){if(page!=='design')designDraft=null;refreshGiftCart();const totals=priceCart(db,cart,code,manualCart),count=totals.items.reduce((s,i)=>s+i.qty,0);$('#app').innerHTML=uiTemplate`<div class="layout"><aside class="sidebar"><div class="brand"><div class="brandmark">▧</div><div><strong>小攤日常</strong><div class="eyebrow">LITTLE BOOTH</div></div></div><nav class="nav">${[['shop','▦',ui('商品選購')],['inventory','▤',ui('庫存總覽')],['promotions','✦',ui('優惠活動')],['categories','▱',ui('分類管理')],['history','◷',ui('交易紀錄')],['revenue','▥',ui('營收統計')],['design','◈',ui('頁面設計')]].map(([id,icon,name])=>`<button data-page="${id}" class="${page===id?'active':''}"><span>${icon}</span>${name}</button>`).join('')}</nav><div class="sidefoot"><span class="statusdot">●</span> 資料儲存在此瀏覽器<br><span id="customFooter">讓每一次出攤，都井然有序。</span><br><button data-action="export">匯出備份</button> <button data-action="import">匯入備份</button></div></aside><main class="workspace"><header class="topbar"><div><h1>${{shop:ui('今天，也好好開攤。'),inventory:ui('庫存總覽'),categories:ui('分類管理'),history:ui('每一筆，都是小小收穫。')}[page]}</h1><div class="sub">${new Intl.DateTimeFormat(currentLocale(),{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date())}　／　${{shop:ui('把喜歡的小物，帶回日常。'),inventory:ui('掌握商品數量，安心迎接下一位客人。'),categories:ui('管理分類與商品歸屬。'),history:ui('記錄每一份喜歡。'),revenue:ui('掌握營收、折扣與成本。'),promotions:ui('管理優惠碼、商品組合與分類滿額贈。'),design:ui('自訂你的攤位風格，讓每個細節都剛剛好。')}[page]}</div></div><div class="actions"><button data-action="coupons">♧ 優惠碼</button><button class="primary" data-action="new">＋ 新增商品</button>${page==='shop'&&collapsed?uiTemplate`<button data-action="toggle">購物袋 ${count}</button>`:''}</div></header><div class="mainbody">${page==='shop'?shopHTML():page==='inventory'?inventoryHTML():page==='categories'?categoriesHTML():page==='revenue'?revenueHTML():page==='design'?designHTML():page==='promotions'?promotionsHTML():historyHTML()}${page==='shop'&&!collapsed?cartHTML(totals,count):''}</div></main></div>`;
- disableInputHistory($('#app'));document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>requestPageChange(b.dataset.page));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action,b.dataset.id));document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;render()});document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>change(b.dataset.add,1));document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>change(b.dataset.minus,-1));document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{delete manualCart[b.dataset.remove];declinedGifts.add(b.dataset.remove);render()});if($('#search'))$('#search').oninput=e=>{query=e.target.value;const pos=e.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)};document.querySelectorAll('[data-col]').forEach(b=>b.onchange=()=>{visible=b.checked?[...visible,b.dataset.col]:visible.filter(x=>x!==b.dataset.col);render()});if($('#couponInput'))$('#couponInput').onkeydown=e=>{if(e.key==='Enter')applyCoupon()};bindQuantityInputs();bindInventoryControls();bindCategories();bindRevenue();applyDesign();bindDesign();}
+function render(){if(page!=='design')designDraft=null;refreshGiftCart();const totals=priceCart(db,cart,code,manualCart),count=totals.items.reduce((s,i)=>s+i.qty,0);$('#app').innerHTML=uiTemplate`<div class="layout"><aside class="sidebar"><div class="brand"><div class="brandmark">▧</div><div><strong>小攤日常</strong><div class="eyebrow">LITTLE BOOTH</div></div></div><nav class="nav">${mainNavigation()}</nav><div class="sidefoot">${previewMode?ui("試用資料僅暫存於此頁") : ui('<span class="statusdot">●</span> 資料儲存在此瀏覽器')}<br><span id="customFooter">讓每一次出攤，都井然有序。</span><br><button data-action="export">匯出備份</button> <button data-action="import">匯入備份</button></div></aside><main class="workspace"><header class="topbar"><div><h1>${{shop:ui('今天，也好好開攤。'),inventory:ui('庫存總覽'),categories:ui('分類管理'),history:ui('每一筆，都是小小收穫。')}[page]}</h1><div class="sub">${new Intl.DateTimeFormat(currentLocale(),{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date())}　／　${{shop:ui('把喜歡的小物，帶回日常。'),inventory:ui('掌握商品數量，安心迎接下一位客人。'),categories:ui('管理分類與商品歸屬。'),history:ui('記錄每一份喜歡。'),revenue:ui('掌握營收、折扣與成本。'),promotions:ui('管理優惠碼、商品組合與分類滿額贈。'),design:ui('自訂你的攤位風格，讓每個細節都剛剛好。')}[page]}</div></div><div class="actions">${headerTools(totals,count)}</div></header>${sectionTabs()}<div class="mainbody">${page==='shop'?shopHTML():page==='inventory'?inventoryHTML():page==='categories'?categoriesHTML():page==='revenue'?revenueHTML():page==='design'?settingsScreen():page==='promotions'?promotionsHTML(section==='codes'):historyHTML()}${page==='shop'&&!collapsed?cartHTML(totals,count):''}</div></main></div>`;
+ disableInputHistory($('#app'));document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>requestPageChange(b.dataset.page));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action,b.dataset.id));document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;render()});document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>change(b.dataset.add,1));document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>change(b.dataset.minus,-1));document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{delete manualCart[b.dataset.remove];declinedGifts.add(b.dataset.remove);render()});if($('#search'))$('#search').oninput=e=>{query=e.target.value;const pos=e.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)};document.querySelectorAll('[data-col]').forEach(b=>b.onchange=()=>{visible=b.checked?[...visible,b.dataset.col]:visible.filter(x=>x!==b.dataset.col);render()});if($('#couponInput'))$('#couponInput').onkeydown=e=>{if(e.key==='Enter')applyCoupon()};bindQuantityInputs();bindInventoryControls();bindCategories();bindRevenue();applyDesign();bindDesign();bindWorkspace();}
 
-function action(a,id){if(a==='editTxNote')editTransactionNote(id);if(a==='zeroInventory')confirmZeroInventory();if(a==='manageProducts')productManager();if(a==='displayToggle')setSelectedDisplay(!selectedDisplayOn());if(a==='inventoryCsv')exportInventoryCsv();if(a==='deleteAllTx')confirmDeleteAllTransactions();if(a==='categories')categoryManager();if(a==='newPromotion')promotionForm();if(a==='editPromotion')promotionForm(id);if(a==='deletePromotion')confirmDialog(ui('刪除優惠活動？'),ui('不影響已完成的交易紀錄。'),()=>{const next=structuredClone(db);removePromotion(next,id);if(persist(next))render()});if(a==='new')productForm();if(a==='edit')productForm(id);if(a==='toggle'){collapsed=!collapsed;render()}if(a==='demo')demo();if(a==='apply')applyCoupon();if(a==='cancel'){resetCart();code='';render()}if(a==='coupons')couponForm();if(a==='export')exportData();if(a==='import')importData();if(a==='deleteTx')confirmDialog(ui('刪除這筆交易？'),ui('此交易的所有商品數量將返還庫存，交易紀錄將永久刪除。'),()=>{const next=structuredClone(db);next.transactions=next.transactions.filter(t=>t.id!==id);if(persist(next)){render();toast(ui('交易已刪除，庫存已返還'))}});if(a==='checkout'){refreshGiftCart();const t=priceCart(db,cart,code,manualCart);if(!t.items.length)return;if(t.items.some(i=>i.qty>availableStock(db,db.products.find(p=>p.id===i.id))))return toast(ui('庫存已變動，請調整數量'));const next=structuredClone(db);next.transactions.push({...t,note:'',id:uid(),number:nextNumber(db),date:new Date().toISOString()});if(persist(next)){resetCart();code='';render();toast(uiTemplate`結帳成功，金額 ${money(t.total)}`)}}}
+function action(a,id){if(a==='editTxNote')editTransactionNote(id);if(a==='zeroInventory')confirmZeroInventory();if(a==='manageProducts')productManager();if(a==='displayToggle')setSelectedDisplay(!selectedDisplayOn());if(a==='inventoryCsv')exportInventoryCsv();if(a==='deleteAllTx')confirmDeleteAllTransactions();if(a==='categories')requestPageChange('categories');if(a==='newPromotion')promotionForm();if(a==='editPromotion')promotionForm(id);if(a==='deletePromotion')confirmDialog(ui('刪除優惠活動？'),ui('不影響已完成的交易紀錄。'),()=>{const next=structuredClone(db);removePromotion(next,id);if(persist(next))render()});if(a==='new')productForm();if(a==='edit')productForm(id);if(a==='toggle'){collapsed=!collapsed;render()}if(a==='demo')demo();if(a==='apply')applyCoupon();if(a==='clearBag')confirmDialog(ui('清空購物袋？'),ui('商品、優惠碼和訂單備註將一起移除。'),()=>{resetCart();render()});if(a==='removeCode'){code='';render()}if(a==='coupons'||a==='newCode')couponForm();if(a==='editCode')couponForm(Number(id));if(a==='deleteCode')deleteCode(Number(id));if(a==='export')exportData();if(a==='import')importData();if(a==='deleteTx')confirmDialog(ui('刪除這筆交易？'),ui('此交易的所有商品數量將返還庫存，交易紀錄將永久刪除。'),()=>{const next=structuredClone(db);next.transactions=next.transactions.filter(t=>t.id!==id);if(persist(next)){render();toast(ui('交易已刪除，庫存已返還'))}});if(a==='checkout'){if(reviewCart){reviewCart=false;render();return toast(ui('請核對商品與應收，再按結帳'))}refreshGiftCart();const t=priceCart(db,cart,code,manualCart);if(!t.items.length)return;if(t.items.some(i=>i.qty>availableStock(db,db.products.find(p=>p.id===i.id))))return toast(ui('庫存已變動，請調整數量'));const next=structuredClone(db);next.transactions.push({...t,note:orderNote,id:uid(),number:nextNumber(db),date:new Date().toISOString()});if(persist(next)){resetCart();code='';render();toast(uiTemplate`結帳成功，金額 ${money(t.total)}`)}}}
 
 function hasUnsavedPageChanges(){
+ if(page==='revenue')return costDrafts.size>0;
  if(page==='design'&&$('#designForm'))return JSON.stringify(readDesignForm())!==JSON.stringify(designSettings(db.design||{}));
  if(page==='categories'){captureCategoryDrafts();return categoryDrafts.size>0||categoryCreateDraft!==null}
  return false;
 }
-function requestPageChange(target){
- if(target===page)return;
- const leave=()=>{categoryDrafts.clear();categoryCreateDraft=null;designDraft=null;page=target;render()};
+function requestPageChange(target,sub=""){
+ if(target===page&&sub===section)return;
+ const leave=()=>{categoryDrafts.clear();categoryCreateDraft=null;designDraft=null;if(page==='revenue')costDrafts.clear();section=sub;page=target;render();if(typeof syncOtherTab==='function')syncOtherTab()};
  if(!hasUnsavedPageChanges()){leave();return}
  openModal(uiTemplate`<h2>尚未儲存的變更</h2><p>離開此頁面前，要儲存目前的修改嗎？</p><p id="leaveSaveError" class="sub" role="status"></p><div class="formactions"><button id="leaveStay">繼續編輯</button><button id="leaveDiscard">不儲存並離開</button><button id="leaveSave" class="primary">儲存並離開</button></div>`);
  $('#leaveStay').onclick=closeModal;
  $('#leaveDiscard').onclick=()=>{closeModal();leave()};
- $('#leaveSave').onclick=()=>{let saved=false;if(page==='categories')saved=saveCategoryDrafts();else{const next=structuredClone(db);next.design=readDesignForm();saved=persist(next)}if(saved){closeModal();leave()}else $('#leaveSaveError').textContent=ui('尚未儲存，請修正資料後再試。')};
+ $('#leaveSave').onclick=()=>{let saved=false;if(page==='revenue')saved=saveCosts();else if(page==='categories')saved=saveCategoryDrafts();else{const next=structuredClone(db);next.design=readDesignForm();saved=persist(next)}if(saved){closeModal();leave()}else $('#leaveSaveError').textContent=ui('尚未儲存，請修正資料後再試。')};
+}
+
+let section='',orderNote='',reviewCart=false;
+const groups={shop:'現場結帳',inventory:'商品與庫存',promotions:'優惠管理',history:'交易與報表',design:'設定'};
+function groupKey(){return ({categories:'inventory',revenue:'history'})[page]||page}
+function groupLabel(key,d){
+ const name=d[key+'Name'];
+ return groups[key]&&name===ui(designDefaults[key+'Name'],d.language)?ui(groups[key],d.language):name;
+}
+function mainNavigation(){
+ const paths=['M3 9h18l-2-6H5L3 9v2a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0V9M5 14v7h14v-7M10 21v-5h4v5','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5','M3 3h9l10 10-9 9L3 12zM8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2','M3 3v18h18M8 15v-4m5 4V5m5 10V8','M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z'];
+ return Object.keys(groups).map((key,i)=>`<button data-page="${key}" ${key===groupKey()?'class="active" aria-current="page"':''}><span><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg></span>${ui(groups[key])}</button>`).join('');
+}
+function headerTools(t,n){
+ let tools='';
+ if(page==='shop'||page==='inventory')tools=uiTemplate`<button class="primary" data-action="new">＋ 新增商品</button>`;
+ if(page==='shop'&&collapsed)tools+=uiTemplate`<button class="bagbar" data-action="toggle">購物袋 · ${n} 件　應收金額 ${money(t.total)}</button>`;
+ if(page==='promotions')tools=section==='codes'?uiTemplate`<button class="primary" data-action="newCode">新增優惠碼</button>`:uiTemplate`<button class="primary" data-action="newPromotion">＋ 新增優惠活動</button>`;
+ if(page==='design'&&!section)tools=uiTemplate`<button class="primary" form="designForm">儲存</button>`;
+ if(previewMode)tools=uiTemplate`<button id="exitTrial">試用中 · 結束試用</button>`+tools;
+ return tools;
+}
+function sectionTabs(){
+ const tabs={inventory:[['inventory','商品清單'],['categories','分類管理']],history:[['history','逐筆交易'],['revenue','商品營收']],promotions:[['promotions','自動優惠'],['codes','優惠碼']],design:[['design','介面與語言'],['backup','資料與備份'],['help','使用說明']]}[groupKey()];
+ const notice=reviewCart?ui('<div role="alert" class="notice">其他分頁已更新資料，請核對購物袋並重新套用優惠碼。</div>'):'';
+ if(!tabs)return notice;
+ return notice+'<div class="subnav">'+tabs.map(([key,title])=>`<button data-section="${key}" aria-pressed="${(section||page)===key}">${ui(title)}</button>`).join('')+'</div>';
+}
+function settingsScreen(){
+ if(section==='backup')return uiTemplate`<section class="view"><article class="transaction"><h2>資料與備份</h2><p>${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p><p>資料保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份，匯入會取代目前資料。</p><div class="actions"><button class="primary" data-action="export">匯出備份</button><button data-action="import">匯入備份</button></div></article></section>`;
+ if(section==='help')return uiTemplate`<section class="view"><article class="transaction"><h2>使用說明</h2><p>先建立商品、分類與優惠，再到現場結帳點選商品。確認收款後按結帳，收攤時查看交易與報表並匯出備份。</p><a href="https://github.com/wade990047/booth_checkout#readme" target="_blank" rel="noopener">完整使用說明</a></article></section>`;
+ return designHTML();
+}
+function bindWorkspace(){
+ document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{
+  const key=b.dataset.section;
+  if(['codes','backup','help'].includes(key))requestPageChange(page,key);
+  else requestPageChange(key);
+ });
+ if(previewMode&&$('.sectionline'))$('.sectionline').lastElementChild.textContent=ui('試用優惠碼 BOOTH10');
+ if($('#exitTrial'))$('#exitTrial').onclick=()=>location.replace(location.pathname);
+ if($('#orderNote'))$('#orderNote').oninput=e=>orderNote=e.target.value;
+ if(page==='history'||page==='revenue')bindPeriod();
+ const d=designSettings();
+ for(const key of ['categories','revenue']){
+  const button=document.querySelector('[data-section="'+key+'"]');
+  if(button&&d[key+'Name']!==ui(designDefaults[key+'Name']))button.textContent=d[key+'Name'];
+ }
 }

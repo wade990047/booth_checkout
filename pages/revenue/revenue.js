@@ -11,20 +11,48 @@ function revenueReport(data,query='',category=''){
 function profitText(n){return (n>0?'+ ':n<0?'− ':'')+money(Math.abs(n))}
 function revenueHTML(){
  if(revenueCategory&&!db.categories.includes(revenueCategory))revenueCategory='';
- const {rows,totals,estimated}=revenueReport(db,revenueQuery,revenueCategory);
- return uiTemplate`<section class="view revenue-view"><div class="stats revenue-stats"><div class="stat"><span class="sub">總營收</span><strong>${money(totals.revenue)}</strong></div><div class="stat"><span class="sub">總折扣</span><strong>${money(totals.discount)}</strong></div><div class="stat"><span class="sub">總成本</span><strong>${money(totals.cost)}</strong></div><div class="stat"><span class="sub">利潤</span><strong class="${totals.profit>0?'profit-positive':totals.profit<0?'profit-negative':''}">${profitText(totals.profit)}</strong></div></div>
+ const {rows,totals,estimated,matchingTotal}=currentReport();
+ return uiTemplate`<section class="view revenue-view">${periodHTML()}<p class="scope">符合條件的整單金額 ${money(matchingTotal)} · 下方只計入符合篩選的商品</p><div class="stats revenue-stats"><div class="stat"><span class="sub">商品營收</span><strong>${money(totals.revenue)}</strong></div><div class="stat"><span class="sub">總折扣</span><strong>${money(totals.discount)}</strong></div><div class="stat"><span class="sub">總成本</span><strong>${money(totals.cost)}</strong></div><div class="stat"><span class="sub">營收扣整批印製成本</span><strong class="${totals.profit>0?'profit-positive':totals.profit<0?'profit-negative':''}">${profitText(totals.profit)}</strong></div></div>
  <div class="actions inventory-bulk"><input id="revenueSearch" type="search" aria-label="搜尋商品名稱、編號" placeholder="搜尋商品名稱、編號" value="${esc(revenueQuery)}"><label>商品分類 <select id="revenueCategory"><option value="">所有分類</option>${db.categories.map(c=>`<option value="${esc(c)}" ${c===revenueCategory?'selected':''}>${esc(c)}</option>`).join('')}</select></label><button id="exportRevenue">匯出 CSV</button></div>
- <p class="sub">統計所有交易，篩選會同步更新上方金額；多分類商品只計算一次。印製成本為整批總成本，修改後按儲存。販售單價列出歷史交易原價，未售出則顯示目前定價。</p>
+ <p class="sub">整批成本不按日期分攤，請勿加總不同期間的利潤。篩選會同步更新上方金額；多分類商品只計算一次。印製成本為整批總成本，修改後按儲存。販售單價列出歷史交易原價，未售出則顯示目前定價。</p>
  ${estimated?ui('<p class="notice">部分舊交易未保存訂單折扣分攤範圍，依現有活動重建；活動已移除時按全單分攤。交易總額保持不變。</p>'):''}
- <div class="tablewrap"><table><thead><tr><th>商品編號</th><th>商品名稱</th><th class="print-cost-column">整批印製成本</th><th>售出數量</th><th>販售單價</th><th>折扣數量</th><th>總折扣</th><th>營收金額</th></tr></thead><tbody>${rows.map(r=>uiTemplate`<tr><td>${esc(r.sku)}</td><td>${esc(r.name)}</td><td class="print-cost-column"><div class="print-cost-editor"><input data-print-cost="${r.id}" type="number" min="0" step="1" aria-label="${esc(r.name)}整批印製成本" value="${r.cost}"><button data-save-cost="${r.id}">儲存</button></div></td><td>${r.qty}</td><td>${[...(r.prices.size?r.prices:new Set([r.price]))].sort((a,b)=>a-b).map(money).join(' / ')}</td><td>${r.discountQty}</td><td>${money(r.discount)}</td><td><strong>${money(r.revenue)}</strong></td></tr>`).join('')}</tbody></table>${!rows.length?ui('<div class="empty">沒有符合的商品</div>'):''}</div><p class="sub">營收已扣除商品優惠、訂單折抵與優惠碼。訂單折扣按適用商品金額比例分配，整元餘數優先分給低價商品。折扣數量為有折扣的售出件數，同一件不重複計算。</p></section>`;
+ <div class="tablewrap"><table><thead><tr><th>商品編號</th><th>商品名稱</th><th class="print-cost-column">整批印製成本</th><th>售出數量</th><th>販售單價</th><th>折扣數量</th><th>總折扣</th><th>營收金額</th></tr></thead><tbody>${rows.map(r=>uiTemplate`<tr><td>${esc(r.sku)}</td><td>${esc(r.name)}</td><td class="print-cost-column"><div class="print-cost-editor"><input data-print-cost="${r.id}" type="number" min="0" step="1" aria-label="${esc(r.name)}整批印製成本" value="${esc(costDrafts.get(r.id)??r.cost)}"></div></td><td>${r.qty}</td><td>${[...(r.prices.size?r.prices:new Set([r.price]))].sort((a,b)=>a-b).map(money).join(' / ')}</td><td>${r.discountQty}</td><td>${money(r.discount)}</td><td><strong>${money(r.revenue)}</strong></td></tr>`).join('')}</tbody></table>${!rows.length?ui('<div class="empty">沒有符合的商品</div>'):''}</div><div class="cost-save-actions"><span class="sub" id="draftCount" role="status"></span><button class="primary" type="button" id="saveCosts" disabled>儲存全部成本</button></div><p class="sub">營收已扣除商品優惠、訂單折抵與優惠碼。訂單折扣按適用商品金額比例分配，整元餘數優先分給低價商品。折扣數量為有折扣的售出件數，同一件不重複計算。</p></section>`;
 }
 function revenueCsv(report){
  const cell=v=>'"'+String(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
- const rows=[[ui('總營收'),ui('總折扣'),ui('總成本'),ui('利潤')],[report.totals.revenue,report.totals.discount,report.totals.cost,report.totals.profit],[],[ui('商品編號'),ui('商品名稱'),ui('整批印製成本'),ui('售出數量'),ui('販售單價'),ui('折扣數量'),ui('總折扣'),ui('營收金額')],...report.rows.map(r=>[r.sku,r.name,r.cost,r.qty,[...(r.prices.size?r.prices:new Set([r.price]))].sort((a,b)=>a-b).join(' / '),r.discountQty,r.discount,r.revenue])];
+ const rows=[...(report.scope?[report.scope]:[]),[ui('商品營收'),ui('總折扣'),ui('總成本'),ui('營收扣整批印製成本')],[report.totals.revenue,report.totals.discount,report.totals.cost,report.totals.profit],[],[ui('商品編號'),ui('商品名稱'),ui('整批印製成本'),ui('售出數量'),ui('販售單價'),ui('折扣數量'),ui('總折扣'),ui('營收金額')],...report.rows.map(r=>[r.sku,r.name,r.cost,r.qty,[...(r.prices.size?r.prices:new Set([r.price]))].sort((a,b)=>a-b).join(' / '),r.discountQty,r.discount,r.revenue])];
  return '\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n');
 }
 function bindRevenue(){if(page!=='revenue')return;
  $('#revenueSearch').oninput=e=>{revenueQuery=e.target.value;render();$('#revenueSearch').focus()};$('#revenueCategory').onchange=e=>{revenueCategory=e.target.value;render()};
- document.querySelectorAll('[data-save-cost]').forEach(b=>b.onclick=()=>{const input=document.querySelector(`[data-print-cost="${b.dataset.saveCost}"]`),cost=Number(input.value);if(!input.value.trim()||!Number.isSafeInteger(cost)||cost<0)return toast(ui('成本請填 0 或正整數'));const next=structuredClone(db);next.printCosts={...next.printCosts,[b.dataset.saveCost]:cost};if(persist(next)){render();toast(ui('成本已儲存'))}});
- $('#exportRevenue').onclick=()=>{const blob=new Blob([revenueCsv(revenueReport(db,revenueQuery,revenueCategory))],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='revenue-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ const reportDrafts=()=>{$('#saveCosts').disabled=!costDrafts.size;$('#draftCount').textContent=costDrafts.size?ui('未儲存成本')+' · '+costDrafts.size:''};
+ reportDrafts();
+ document.querySelectorAll('[data-print-cost]').forEach(input=>input.oninput=()=>{
+  const id=input.dataset.printCost;
+  if(input.value===String(db.printCosts?.[id]||0))costDrafts.delete(id);
+  else costDrafts.set(id,input.value);
+  reportDrafts();
+ });
+ $('#saveCosts').onclick=()=>{if(saveCosts())render()};
+ $('#exportRevenue').onclick=()=>{if(costDrafts.size)return toast(ui('請先儲存修改'));const blob=new Blob([revenueCsv(currentReport())],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='revenue-'+localDay(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+}
+
+const costDrafts=new Map();
+function saveCosts(){
+ if(!costDrafts.size)return true;
+ const next=structuredClone(db);next.printCosts??={};
+ for(const [id,value] of costDrafts){
+  if(!value.trim()||!Number.isSafeInteger(+value)||+value<0){toast((db.products.find(p=>p.id===id)?.sku||'')+'　'+ui('成本請填 0 或正整數'));return false}
+  next.printCosts[id]=Number(value);
+ }
+ if(!persist(next))return false;
+ costDrafts.clear();toast(ui('成本已儲存'));return true;
+}
+function currentReport(){
+ const transactions=periodOrders();
+ const report=revenueReport({...db,transactions},revenueQuery,revenueCategory);
+ const ids=new Set(report.rows.map(r=>r.id));
+ report.matchingTotal=transactions.filter(t=>t.items.some(i=>ids.has(i.id))).reduce((sum,t)=>sum+t.total,0);
+ report.scope=[ui('從'),fromDay,ui('至'),toDay,ui('商品分類'),revenueCategory||ui('所有分類'),ui('搜尋商品'),revenueQuery,ui('符合條件的整單金額'),report.matchingTotal];
+ return report;
 }

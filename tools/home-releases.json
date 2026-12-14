@@ -1,5 +1,12 @@
 [
   {
+    "id": "operator-workspace",
+    "status": "published",
+    "date": "2026-12-14",
+    "title": "攤主操作頁整併",
+    "description": "操作頁整合為五個主入口。手機收合購物袋仍可查看應收金額，交易與報表可依日期查詢，分類和整批印製成本各自支援一次儲存多筆修改。"
+  },
+  {
     "id": "market-art",
     "status": "published",
     "date": "2026-12-14",

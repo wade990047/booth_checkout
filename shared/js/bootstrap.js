@@ -1,14 +1,31 @@
 // 所有功能載入後才初始化，可直接開啟 HTML，無須建置。
-try{db=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{db=fresh()}
+try{storageSnapshot=localStorage.getItem(KEY);db=JSON.parse(storageSnapshot)||fresh()}catch{db=fresh()}
 normalizeProducts(db);
 installCompositionGuards();
 document.addEventListener('focus',e=>{if(e.target.matches?.('input,textarea'))disableInputHistory(e.target)},true);
 const allowedPages=['shop','inventory','categories','history','revenue','promotions','design'];
 const initialPage=document.body.dataset.initialPage;
 page=allowedPages.includes(initialPage)?initialPage:'shop';
-window.addEventListener('storage',e=>{if(e.key===KEY){try{const next=JSON.parse(e.newValue);if(validateData(next)){db=normalizeProducts(next);designDraft=null;resetCart();render();toast(ui('其他分頁已更新資料，購物袋已重設'))}}catch{}}});
+function syncOtherTab(){
+ if(previewMode)return;
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw===storageSnapshot)return;
+  if(hasUnsavedPageChanges()||$('#modal').open){
+   toast(ui('其他分頁已更新，尚未寫入。請先保留草稿，再關閉編輯或重新整理。'));return;
+  }
+  const next=raw===null?fresh():JSON.parse(raw);
+  if(raw!==null&&!validateData(next))return;
+  reviewCart=Object.keys(manualCart).length>0;
+  db=normalizeProducts(next);storageSnapshot=raw;designDraft=null;code='';
+  trimInventoryCart();render();toast(ui('其他分頁已更新資料，請核對購物袋並重新套用優惠碼。'));
+ }catch{toast(ui('無法讀取其他分頁的更新'))}
+}
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)syncOtherTab()});
+$('#modal').addEventListener('close',syncOtherTab);
+window.addEventListener('focus',syncOtherTab);
 render();
 
 window.addEventListener('beforeunload',e=>{if(hasUnsavedPageChanges()){e.preventDefault();e.returnValue=''}});
 
-startFirstVisitTour();
+if(new URLSearchParams(location.search).get('trial')==='1'){db=fresh();demo()}else startFirstVisitTour();

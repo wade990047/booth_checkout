@@ -2012,6 +2012,29 @@ let designDraft=null;
 function normalizeLanguage(value){return supportedLanguages.includes(value)?value:'zh-Hant'}
 function currentLanguage(){return normalizeLanguage(designDraft?.language??(typeof db!=='undefined'?db?.design?.language:undefined))}
 function currentLocale(){return {'zh-Hant':'zh-TW',en:'en-US',ja:'ja-JP'}[currentLanguage()]}
+Object.assign(uiDictionary,{
+ '儲存全部變更':['Save all changes','変更をすべて保存'],
+ '現場結帳':['Checkout','会計'],'商品與庫存':['Products & stock','商品・在庫'],'優惠管理':['Discounts','割引管理'],'交易與報表':['Sales & reports','取引・集計'],
+ '商品清單':['Products','商品一覧'],'逐筆交易':['Orders','取引一覧'],'商品營收':['Product sales','商品別売上'],'自動優惠':['Automatic discounts','自動割引'],
+ '介面與語言':['Appearance & language','表示と言語'],'資料與備份':['Data & backup','データとバックアップ'],'使用說明':['Help','使い方'],'完整使用說明':['User guide','利用ガイド'],
+ '試用中 · 結束試用':['Exit demo','デモを終了'],'試用資料僅暫存於此頁':['Temporary demo data','一時的なデモデータ'],'試用優惠碼 BOOTH10':['Demo code BOOTH10','デモコード BOOTH10'],
+ '試用不會改動原有資料，重新整理即可退出。':['The demo leaves your data unchanged. Reload to exit.','デモは元データに影響しません。再読み込みで終了します。'],
+ '清空購物袋':['Clear bag','カートを空にする'],'收合':['Hide','閉じる'],'移除':['Remove','外す'],'商品、優惠碼和訂單備註將一起移除。':['Items, coupon and note will be cleared.','商品・クーポン・メモを削除します。'],
+ '調整分類':['Change categories','カテゴリ変更'],'全店操作':['Store-wide actions','全件操作'],'不受勾選或篩選影響':['Ignores selections and filters','選択・絞り込みに関係なく全件に適用'],
+ '全部期間':['All dates','全期間'],'今天':['Today','今日'],'從 ':['From ','開始 '],'至 ':['To ','終了 '],'單號、商品、編號或備註':['Order, product, SKU, note','注文番号・商品・品番・メモ'],'搜尋訂單':['Search orders','注文検索'],
+ '符合條件的整單金額':['Matching order totals','該当注文の合計'],'沒有符合的交易':['No matching orders','該当する取引なし'],
+ '期間整單金額':['All orders in period','期間中の全注文額'],'下方只計入符合篩選的商品':['Below: matching products only','以下は対象商品のみ'],
+ '營收扣整批印製成本':['Sales less batch cost','売上－印刷費総額'],'儲存全部成本':['Save all costs','全費用を保存'],'未儲存成本':['Unsaved costs','未保存の費用'],
+ '整批成本不按日期分攤，請勿加總不同期間的利潤。':['Batch costs are not prorated. Do not add profits across periods.','印刷費は期間ごとに配分されません。期間別の利益は合算しないでください。'],
+ '請先儲存修改':['Save your edits first','先に変更を保存してください'],'請先結束試用':['Exit the demo first','デモを終了してください'],'確認變更商品編號？':['Change these SKUs?','商品番号を変更しますか？'],'同步更新交易筆數':['Orders affected','対象取引数'],
+ '新分類與編號將隨商品一起儲存。':['New categories and codes save with this product.','新しいカテゴリと番号は商品と一緒に保存します。'],
+ '其他分頁已更新資料，請核對購物袋並重新套用優惠碼。':['Another tab updated data. Check the bag and reapply the coupon.','別タブで更新されました。カートを確認してクーポンを再適用してください。'],
+ '請核對商品與應收，再按結帳':['Check items and total, then press checkout again','商品と合計を確認し、再度会計してください'],
+ '資料保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份，匯入會取代目前資料。':['Data stays in this browser. Export regularly. Import replaces current data.','データはこのブラウザのみに保存されます。定期的にバックアップしてください。読み込みで上書きされます。'],
+ '先建立商品、分類與優惠，再到現場結帳點選商品。確認收款後按結帳，收攤時查看交易與報表並匯出備份。':['Set up products and offers. Select items and check out after payment. Review sales and export a backup at closing.','商品・カテゴリ・割引を設定し、入金後に会計します。終了時に取引を確認し、バックアップを保存してください。']
+});
+Object.assign(uiDictionary,{'調整庫存':['Adjust stock','在庫調整'],' ＋ 展示 1':[' + 1 display',' ＋ 展示 1'],'請填寫正確庫存':['Check stock','在庫を確認してください']});
+Object.assign(uiDictionary,{'編輯優惠碼':['Edit coupon','クーポン編集'],'刪除優惠碼？':['Delete coupon?','クーポンを削除しますか？'],'請確認優惠碼與折抵數值':['Check code and value','コードと割引額を確認してください']});
 const uiPattern=new RegExp(Object.keys(uiDictionary).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'g');
 function ui(text,language=currentLanguage()){
  if(typeof text!=='string'||normalizeLanguage(language)==='zh-Hant')return text;

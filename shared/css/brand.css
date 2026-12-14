@@ -3,3 +3,104 @@
 .brandmark{flex:0 0 42px}
 .brand>div:last-child{flex:1;min-width:0}
 .brand strong,.brand .eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;max-width:100%}
+
+/* Operator workspace */
+:root{--tint:color-mix(in srgb,var(--design-accent) 9%,var(--design-surface));--gutter:clamp(16px,2.1vw,32px)}
+.sidebar{padding:28px 16px;overflow:auto}
+.brand{margin:0 0 34px 6px}
+.nav button{display:flex;align-items:center;border-radius:13px;font-size:15px;gap:10px}
+.nav button>span{margin:0}
+.nav button.active{box-shadow:inset 3px 0 var(--green);font-weight:700}
+.subnav,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.subnav{padding:12px var(--gutter);border-bottom:1px solid var(--line);background:var(--design-surface)}
+.subnav button{border-color:transparent;background:transparent}
+.subnav button[aria-pressed=true],.filters button[aria-pressed=true]{background:var(--tint);color:var(--green);font-weight:700;border-color:var(--green)}
+.filters{margin-bottom:18px}
+.filters label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.filters input,.filters select{width:auto;max-width:100%}
+.filters input[type=search]{min-width:180px;flex:1}
+.view,.catalog{padding:24px var(--gutter)}
+.sub,.couponnote,.stock,.sku,.empty{color:color-mix(in srgb,var(--design-muted) 52%,var(--design-text));font-size:13px}
+.topbar{padding:16px var(--gutter);min-height:84px}
+.topbar .actions button,.filters button,.subnav button,.checkoutbtn button{min-height:44px}
+#exitTrial{background:#fff1cc;color:#654011;border-color:#ecd7a4}
+.toolbar{flex-wrap:wrap;gap:10px}
+.tabs{background:var(--design-surface);border:1px solid var(--line);border-radius:15px;padding:4px;gap:3px}
+.tabs button{padding:10px 14px;border-radius:11px}
+.grid{gap:16px;align-items:start}
+.product{border-radius:16px;box-shadow:0 3px 10px #253c3506}
+.product .row,.view .row{flex-wrap:wrap;gap:6px}
+.product .pcontent{padding:13px}
+.product h3{line-height:1.5;overflow-wrap:anywhere}
+.checkout{padding:20px;height:calc(100dvh - 84px);min-height:420px}
+.checkout .cartitems{margin:12px 0}
+.checkout .icon{width:auto;padding:6px 12px}
+.checkout .empty{background:var(--tint);border-radius:14px;margin:12px 0;padding:32px 8px;color:var(--design-text)}
+.checkout .coupon input,.checkout .coupon button,#orderNote{font-size:14px}
+#orderNote{width:100%;margin-top:6px}
+.checkout .summary{gap:6px;padding:12px 0 0}
+.checkout .total{margin:4px 0 8px}
+.checkoutbtn .danger{font-size:13px;padding:8px}
+.checkoutbtn .primary{font-weight:700}
+.scope,.inventory-bulk{background:var(--tint);border-radius:12px;padding:14px}
+.danger-zone{margin-top:36px;padding:16px;border-top:1px solid var(--line);color:var(--design-dangerText)}
+.danger-zone summary{cursor:pointer;padding:8px 0}
+.stat strong{font-size:clamp(18px,2vw,28px);overflow-wrap:anywhere}
+.view .actions>*{max-width:100%}
+.view input,.view select{min-width:0}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media(min-width:801px) and (max-width:1150px){
+ .layout{grid-template-columns:170px minmax(0,1fr)}
+ .sidebar{padding:24px 10px}
+ .nav button{padding:10px;font-size:14px}
+}
+@media(max-width:800px){
+ .sidebar{padding:10px 12px}
+ .brand{margin:0 0 10px}
+ .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .nav button{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;line-height:1.3;padding:8px 0;font-size:12px;min-width:0}
+ .nav button.active{box-shadow:inset 0 -3px var(--green)}
+ .nav button>span{display:flex;margin:0}
+ .topbar{padding:12px 16px;min-height:68px}
+ .topbar .sub{display:none}
+ .topbar .actions{gap:6px}
+ .subnav{gap:4px;padding:8px 12px}
+ .subnav button{font-size:14px;padding:8px}
+ .catalog{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+ .toolbar{gap:12px;margin-bottom:16px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto}
+ .search{width:100%}
+ .grid{gap:10px}
+ .product .pcontent{padding:10px}
+ .product .row{align-items:flex-start}
+ .topbar .bagbar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:14px;right:14px;z-index:2;min-height:54px;font-size:16px;border-radius:15px;background:var(--design-button);color:var(--design-buttonText);box-shadow:0 6px 24px #102d2940}
+ .checkout{height:100dvh;min-height:0;width:min(410px,100%);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+ body:has(.checkout){overflow:hidden}
+ .view{padding:16px 12px}
+ .view .stat{min-width:0;padding:10px}
+ .view .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .view .stats:not(.revenue-stats) .stat:first-child{grid-column:1/-1}
+ .filters label{max-width:100%}
+ .filters input[type=date]{width:132px;padding:8px 4px}
+ .view .inventory-bulk{padding:10px}
+ .view .transaction{overflow-wrap:anywhere}
+ .view .transaction .row>*{min-width:0}
+}
+
+#toast{pointer-events:none;bottom:92px}
+.product h3{text-wrap:balance}
+.product .selected{margin:0;position:absolute;top:8px;left:8px;padding:4px;border:0;border-radius:12px;background:var(--design-surface);box-shadow:0 2px 8px #19322718}
+.product .selected .sub,.product:has(.selected) .badge{display:none}
+.product .selected .qty{gap:3px}
+.product .selected .quantity-input{width:40px;height:30px;padding:2px}
+.product:has(.selected){border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.grid{align-items:stretch}
+@media(max-width:480px){
+ .product .selected{top:5px;left:5px;padding:2px}
+ .product .selected .quantity-input{width:31px}
+ .product .edit{top:6px;right:5px}
+}
+
+.cost-save-actions{align-items:center;gap:12px;flex-wrap:wrap}
+.category-save-actions,.cost-save-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.category-save-actions button,.cost-save-actions button{min-height:44px}
