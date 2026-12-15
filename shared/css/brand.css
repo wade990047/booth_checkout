@@ -168,22 +168,28 @@
 .period-stats .stat:nth-last-child(-n+2){background:none;padding:6px 0;border:none}
 .period-stats .stat:nth-last-child(-n+2) strong{font-size:16px}
 @media(max-width:800px){
- .layout:has(.catalog) .sidebar{padding:6px 12px 8px}
- .layout:has(.catalog) .brand{height:42px;margin:0 0 6px;max-width:48%}
+ /* Keep the brand and actions in one measured row, above navigation. */
+ .layout:has(.catalog){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;background:var(--design-surface)}
+ .layout:has(.catalog) :is(.sidebar,.workspace,.topbar){display:contents}
+ .layout:has(.catalog) .brand{grid-area:1/1;min-height:44px;margin:5px 4px 5px 12px}
+ .layout:has(.catalog) .nav{grid-area:2/1/3/-1;padding:0 12px 8px}
+ .layout:has(.catalog) .mainbody{grid-area:3/1/4/-1;min-width:0;background:var(--design-background)}
+ .layout:has(.catalog) .topbar .actions{grid-area:1/2;justify-content:flex-end;align-self:center;margin:5px 10px 5px 0;max-width:52vw}
+
  .layout:has(.catalog) .brandmark{width:32px;height:32px;flex-basis:32px;font-size:20px}
  .layout:has(.catalog) .eyebrow{display:none}
- .layout:has(.catalog) .topbar{padding:0;min-height:0;height:0;border:0}
  .layout:has(.catalog) .topbar>div:first-child{position:absolute;clip-path:inset(50%)}
- .layout:has(.catalog) .topbar .actions{position:absolute;right:10px;top:5px}
  .layout:has(.catalog) .shop-create{display:none}
  .mobile-create{display:block;position:relative}
  .mobile-create summary{display:grid;place-items:center;width:44px;height:44px;cursor:pointer;font-size:22px}
- .mobile-create button{position:absolute;right:0;top:44px;z-index:5;white-space:nowrap}
+ .mobile-create button{max-width:100%;overflow-wrap:anywhere}
+ .mobile-create summary{margin-left:auto}
  .topbar .actions #exitTrial{font-size:12px;padding:6px}
  .nav button{min-height:46px;font-size:13px}
  .catalog{padding:6px 12px 108px}
- .catalog .toolbar{position:sticky;top:0;background:var(--design-background);z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:6px;padding:4px 0;margin:0 0 6px}
+ .catalog .toolbar{display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:6px;padding:4px 0;margin:0 0 6px}
  .toolbar:focus-within:has(#search:focus){grid-template-columns:32% minmax(0,1fr)}
+ .nav button,.catalog .tabs button{transition-property:background-color,color,border-color,box-shadow}
  .catalog .tabs{padding:2px;scrollbar-width:none}
  .catalog .tabs button{padding:8px 10px;min-height:44px}
  .catalog .search{min-width:0;padding:8px;height:44px;font-size:16px}
@@ -255,8 +261,6 @@
 @media(max-width:800px){
  .catalog:has(#lastSale){padding-bottom:164px}
  #lastSale{position:fixed;top:auto;left:14px;bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 28px);margin:0;min-height:44px;box-shadow:0 2px 12px #18392d12}
- .catalog .toolbar{z-index:1}
- .catalog .toolbar:focus-within{z-index:2}
  .catalog .product .badge{pointer-events:none}
  .checkout .checkoutbtn{flex-wrap:wrap}
  .checkout .checkoutbtn .primary{flex-basis:auto;white-space:normal;text-wrap:balance;word-break:keep-all}
@@ -265,7 +269,6 @@
  .topbar .actions .bagbar{white-space:normal;text-wrap:balance}
  .nav button{min-width:0}
  .topbar .actions{max-width:100%}
- .layout:has(.catalog) .brand.has-brand-image{height:auto}
  .category-list .expanded td:nth-child(3)::before{content:attr(data-label);margin-right:6px}
 }
 @media(max-width:360px){

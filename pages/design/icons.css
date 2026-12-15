@@ -11,3 +11,12 @@ button.has-custom-icon{display:inline-flex;flex-direction:column;align-items:cen
 .product .edit.has-custom-icon{position:static;float:right;margin:8px}.product:has(.edit.has-custom-icon) .pcontent{clear:both}
 .icon-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}.icon-setting{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}.icon-thumb{width:100px;height:100px;flex:0 0 100px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:6px;font-size:11px;color:var(--muted);background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50% / 16px 16px}.icon-thumb>span{background:#fff;padding:4px}.icon-setting-info{display:grid;gap:9px;min-width:0}.icon-setting-info strong{font-size:12px;overflow-wrap:anywhere}.icon-upload{position:relative;display:inline-block;overflow:hidden;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;cursor:pointer;background:var(--design-secondary,#fff);color:var(--design-secondaryText,#253c35)}.icon-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}.icon-setting-info button{font-size:11px}.icon-crop-dialog{width:min(530px,94vw)}.icon-crop-dialog .cropcanvas{background:repeating-conic-gradient(#eee 0% 25%,#fff 0% 50%) 50% / 16px 16px}
 @media(max-width:1050px){.icon-settings{grid-template-columns:1fr}}@media(max-width:800px){.sidebar:has(.custom-icon){min-height:0;max-height:none}.brand.has-brand-image{flex-direction:row;align-items:center}.brand.has-brand-image>div:last-child{width:auto;flex:1}.nav button.has-custom-icon{width:auto}.checkout:has(.custom-icon){position:fixed;height:100dvh;overflow-y:auto;min-height:0}}
+
+/* Fit uploaded artwork inside mobile header controls without resizing the stored file. */
+@media(max-width:800px){
+ .sidebar .brand .brandmark.custom-brand{width:44px;height:44px;flex:0 0 44px}
+ .sidebar .brandmark.custom-brand img.custom-icon{width:44px!important;height:44px!important;min-width:0;flex:none}
+ .nav button.has-custom-icon,.catalog .tabs button.has-custom-icon{min-width:0;min-height:44px;height:auto;gap:4px;padding:8px 2px}
+ .nav button.has-custom-icon img.custom-icon,.catalog .tabs button.has-custom-icon img.custom-icon{width:24px!important;height:24px!important;min-width:0;flex:none}
+ .catalog .tabs button.has-custom-icon{flex:none;flex-direction:row;white-space:nowrap;padding:6px 10px}
+}

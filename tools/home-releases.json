@@ -1,5 +1,12 @@
 [
   {
+    "id": "mobile-header-layout",
+    "status": "published",
+    "date": "2026-12-16",
+    "title": "手機結帳頁選單排版修正",
+    "description": "上方分類與搜尋列隨頁面捲動，避免遮住商品。自訂標誌和選單圖示會配合手機版面縮放。"
+  },
+  {
     "id": "checkout-review",
     "status": "published",
     "date": "2026-12-14",
