@@ -2010,7 +2010,7 @@ Object.assign(uiDictionary,{"營收統計": ["Revenue analytics", "売上統計"
 const supportedLanguages=['zh-Hant','en','ja'];
 let designDraft=null;
 function normalizeLanguage(value){return supportedLanguages.includes(value)?value:'zh-Hant'}
-function currentLanguage(){return normalizeLanguage(designDraft?.language??(typeof db!=='undefined'?db?.design?.language:undefined))}
+function currentLanguage(){return normalizeLanguage(designDraft?.language??sharedDesign().language)}
 function currentLocale(){return {'zh-Hant':'zh-TW',en:'en-US',ja:'ja-JP'}[currentLanguage()]}
 Object.assign(uiDictionary,{
  '儲存全部變更':['Save all changes','変更をすべて保存'],
@@ -2066,6 +2066,7 @@ Object.assign(uiDictionary, {
  "營收":["Revenue","売上"],
  "筆交易":["orders","件の取引"],
  "活動歷程選單":["Event history menu","出店履歴メニュー"],
+ "所有活動共用這份設計。儲存後，現有與新建活動都會套用。":["Saving this design applies it to all current and future events.","デザインはすべてのイベントで共通です。保存すると既存のイベントにも新しいイベントにも適用されます。"],
  "活動歷程": [
   "Event history",
   "出店履歴"
@@ -2118,9 +2119,9 @@ Object.assign(uiDictionary, {
   "Move the entire current ledger here",
   "現在のデータをすべて移動"
  ],
- "移入後，原活動只保留名稱與日期，商品、交易、成本及設定都會移至新活動。": [
-  "Only the original name and dates will remain. All products, sales, costs and settings move to this event.",
-  "元のイベントには名前と日付だけが残り、商品・取引・費用・設定は新しいイベントに移動します。"
+ "移入後，原活動只保留名稱與日期。所有活動仍共用同一份設計。": [
+  "Only the original name and dates will remain. All events still share one design.",
+  "元のイベントには名前と日付だけが残り、デザインは全イベントで引き続き共有されます。"
  ],
  "建立並切換": [
   "Create and switch",
@@ -2194,9 +2195,9 @@ Object.assign(uiDictionary, {
   "Delete event",
   "イベントを削除"
  ],
- "刪除後，活動內的商品、圖片、交易、優惠、成本及設定將全數移除，無法復原。需要先備份嗎？": [
-  "All products, images, sales, discounts, costs and settings in this event will be permanently deleted. Back up first?",
-  "このイベントの商品・画像・取引・割引・費用・設定がすべて削除され、元に戻せません。先にバックアップしますか？"
+ "刪除後，該場商品、圖片、交易、優惠與成本將全數移除，無法復原。共用設計會保留。需要先備份嗎？": [
+  "All products, images, sales, discounts and costs in this event will be permanently deleted. The shared design is kept. Back up first?",
+  "このイベントの商品・画像・取引・割引・費用がすべて削除され、元に戻せません。共通デザインは残ります。先にバックアップしますか？"
  ],
  "先匯出全部活動": [
   "Back up all events",

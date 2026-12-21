@@ -7,7 +7,7 @@ function action(a,id){if(a==='editTxNote')editTransactionNote(id);if(a==='zeroIn
 
 function hasUnsavedPageChanges(){
  if(page==='revenue')return costDrafts.size>0;
- if(page==='design'&&$('#designForm'))return JSON.stringify(readDesignForm())!==JSON.stringify(designSettings(db.design||{}));
+ if(page==='design'&&$('#designForm'))return JSON.stringify(readDesignForm())!==JSON.stringify(designSettings(sharedDesign()));
  if(page==='categories'){captureCategoryDrafts();return categoryDrafts.size>0||categoryCreateDraft!==null}
  return false;
 }
@@ -18,7 +18,7 @@ function requestPageChange(target,sub=""){
  openModal(uiTemplate`<h2>尚未儲存的變更</h2><p>離開此頁面前，要儲存目前的修改嗎？</p><p id="leaveSaveError" class="sub" role="status"></p><div class="formactions"><button id="leaveStay">繼續編輯</button><button id="leaveDiscard">不儲存並離開</button><button id="leaveSave" class="primary">儲存並離開</button></div>`);
  $('#leaveStay').onclick=closeModal;
  $('#leaveDiscard').onclick=()=>{closeModal();leave()};
- $('#leaveSave').onclick=()=>{let saved=false;if(page==='revenue')saved=saveCosts();else if(page==='categories')saved=saveCategoryDrafts();else{const next=structuredClone(db);next.design=readDesignForm();saved=persist(next)}if(saved){closeModal();leave()}else $('#leaveSaveError').textContent=ui('尚未儲存，請修正資料後再試。')};
+ $('#leaveSave').onclick=()=>{let saved=false;if(page==='revenue')saved=saveCosts();else if(page==='categories')saved=saveCategoryDrafts();else saved=saveSharedDesign(readDesignForm());if(saved){closeModal();leave()}else $('#leaveSaveError').textContent=ui('尚未儲存，請修正資料後再試。')};
 }
 
 let section='',orderNote='',reviewCart=false,lastSale=null;

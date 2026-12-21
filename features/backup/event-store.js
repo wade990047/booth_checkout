@@ -1,7 +1,8 @@
-// v2: [version, active id, [[id, name, start, end, ledger], ...]]
+// v3: [3, active id, [[id, name, start, end, ledger], ...], shared design entries]
 // Row order is part of the file format. A final list preserves extension fields.
 const eventFields={
- ledger:'version products categories coupons transactions promotions categoryIds hiddenCategories printCosts design',
+ ledgerV2:'version products categories coupons transactions promotions categoryIds hiddenCategories printCosts design',
+ ledger:'version products categories coupons transactions promotions categoryIds hiddenCategories printCosts',
  products:'id sku baseSku name category categories price initial sellDisplay offer minQty discountLimit offerName requires image',
  coupons:'code type value',
  transactions:'id number date note items offers original itemSubtotal orderDiscount subtotal discount total coupon',
@@ -38,11 +39,12 @@ function eventRecord(type,row,decode=false){
 }
 function initialBook(data=fresh()){
  const days=data.transactions.map(t=>localDay(t.date)).sort(),start=days[0]||localDay(new Date());
- return {active:'initial',events:[{id:'initial',name:'初始活動',start,end:days.at(-1)||start,data}]};
+ const {design={},...ledger}=data;
+ return {active:'initial',design,events:[{id:'initial',name:'初始活動',start,end:days.at(-1)||start,data:ledger}]};
 }
 function selectedEvent(book){return book.events.find(e=>e.id===book.active)}
 function packBook(book){
- return [2,book.active,book.events.map(e=>[e.id,e.name,e.start,e.end,eventRecord('ledger',e.data)])];
+ return [3,book.active,book.events.map(e=>[e.id,e.name,e.start,e.end,eventRecord('ledger',e.data)]),Object.entries(book.design||{})];
 }
 function validEventDay(s){
  return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -52,14 +54,17 @@ function readBook(value){
   if(!validateData(value))throw Error('Invalid legacy data');
   return initialBook(normalizeProducts(value));
  }
- if(value.length!==3||value[0]!==2||!Array.isArray(value[2]))throw Error('Invalid format');
+ const legacy=value[0]===2&&value.length===3;
+ if(!legacy&&(value[0]!==3||value.length!==4||!Array.isArray(value[3])||value[3].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Invalid shared design');
+ if(!Array.isArray(value[2]))throw Error('Invalid format');
  const ids=new Set(),names=new Set(),ledgers=new Set();
  const events=value[2].map(row=>{
   if(!Array.isArray(row)||row.length!==5)throw Error('Invalid event');
   const [id,name,start,end,ledger]=row;
   if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(id)||ids.has(id)||typeof name!=='string'||!name.trim()||name.length>60||names.has(name.trim())||!validEventDay(start)||!validEventDay(end)||start>end)throw Error('Invalid event');
   ids.add(id);names.add(name.trim());
-  const data=eventRecord('ledger',ledger,true);
+  const data=eventRecord(legacy?'ledgerV2':'ledger',ledger,true);
+  if(!legacy&&Object.hasOwn(data,'design'))throw Error('Unexpected event design');
   if(!validateData(data))throw Error('Invalid ledger');
   if(data.products.length||data.transactions.length){
    const signature=JSON.stringify(ledger);
@@ -69,7 +74,14 @@ function readBook(value){
   return {id,name,start,end,data:normalizeProducts(data)};
  });
  if(!ids.has(value[1]))throw Error('Unknown event');
- return {active:value[1],events};
+ const book={active:value[1],events};
+ if(legacy){
+  // Prefer the active event. A newly created blank event may have no saved design.
+  const saved=[selectedEvent(book),...events].find(e=>e.data.design&&Object.keys(e.data.design).length);
+  book.design=saved?.data.design||{};
+  for(const e of events)delete e.data.design;
+ }else book.design=Object.fromEntries(value[3]);
+ return book;
 }
 let eventBook,bookReadFailed=false;
 function saveBook(book){
@@ -86,4 +98,12 @@ function saveBook(book){
 }
 function withLedger(data){
  return {...eventBook,events:eventBook.events.map(e=>e.id===eventBook.active?{...e,data}:e)};
+}
+
+function sharedDesign(){
+ return (previewMode?db.design:eventBook?.design)||{};
+}
+function saveSharedDesign(design){
+ if(previewMode){db.design=design;return true}
+ return saveBook({...eventBook,design});
 }

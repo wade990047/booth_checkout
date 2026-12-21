@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
-const ctx={db:{design:{}},cleanIcons:s=>s||{}};vm.createContext(ctx);
+const ctx={sharedDesign:()=>ctx.design,design:{},cleanIcons:s=>s||{}};vm.createContext(ctx);
 for(const f of ['shared/js/i18n.js','pages/design/design.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
 assert.equal(ctx.currentLanguage(),'zh-Hant');assert.equal(ctx.ui('商品選購'),'商品選購');
 for(const language of ['en','ja']){
- ctx.db.design={language};assert.equal(ctx.currentLanguage(),language);
+ ctx.design={language};assert.equal(ctx.currentLanguage(),language);
  assert.notEqual(ctx.ui('商品選購'),'商品選購');
  const user='商品選購';assert.equal(ctx.uiTemplate(['商品名稱：',''],user),ctx.ui('商品名稱：')+user,'interpolated data must remain unchanged');
  const d=ctx.designSettings({language,brand:'My 店',shopName:'',footer:'我的文字',buttons:{checkout:'買單！'}});

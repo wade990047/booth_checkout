@@ -1,5 +1,12 @@
 [
   {
+    "id": "shared-event-design",
+    "status": "published",
+    "date": "2026-12-21",
+    "title": "所有活動共用頁面設計",
+    "description": "設計只需儲存一次。新增、切換或刪除活動時，名稱、語言、配色與圖示都會保留。"
+  },
+  {
     "id": "event-history",
     "status": "published",
     "date": "2026-12-21",

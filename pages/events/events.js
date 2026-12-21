@@ -30,7 +30,7 @@ function eventForm(editing){
   <label><input type="radio" name="mode" value="empty" checked>從空白開始</label>
   <label><input type="radio" name="mode" value="move">移入目前整份存檔</label>
   <p>${esc(eventName(current))} · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
-  <p id="moveWarning" hidden>移入後，原活動只保留名稱與日期，商品、交易、成本及設定都會移至新活動。</p></fieldset>`}
+  <p id="moveWarning" hidden>移入後，原活動只保留名稱與日期。所有活動仍共用同一份設計。</p></fieldset>`}
   <p id="eventError" role="alert"></p><div class="formactions"><button type="button" id="cancelEvent">取消</button><button type="submit" class="primary">${ui(editing?'儲存':'建立並切換')}</button></div></form>`);
  const form=$('#eventForm');
  $('#cancelEvent').onclick=closeModal;
@@ -46,7 +46,7 @@ function eventForm(editing){
   const next=editing?{...current,name,start,end}:{id:uid(),name,start,end,data:move?db:fresh()};
   const events=eventBook.events.map(e=>e!==current?e:editing?next:move?{...e,data:fresh()}:e);
   if(!editing)events.unshift(next);
-  if(!saveBook({active:next.id,events}))return error('活動未儲存，請確認儲存空間與其他分頁。');
+  if(!saveBook({...eventBook,active:next.id,events}))return error('活動未儲存，請確認儲存空間與其他分頁。');
   if(!editing)resetEventView();
   closeModal();render();
  };
@@ -122,7 +122,7 @@ function deleteCurrentEvent(){
  const snapshot=storageSnapshot;
  openModal(uiTemplate`<h2>刪除活動 · 1 / 2</h2>
  <p><strong>${esc(eventName(current))}</strong> · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
- <p>刪除後，活動內的商品、圖片、交易、優惠、成本及設定將全數移除，無法復原。需要先備份嗎？</p>
+ <p>刪除後，該場商品、圖片、交易、優惠與成本將全數移除，無法復原。共用設計會保留。需要先備份嗎？</p>
  <div class="formactions"><button id="cancelDeletion">取消</button><button id="backupEvents">先匯出全部活動</button><button id="continueDeletion">繼續刪除</button></div>`);
  $('#cancelDeletion').onclick=closeModal;
  $('#backupEvents').onclick=exportData;
@@ -135,7 +135,7 @@ function deleteCurrentEvent(){
   $('#stopDeletion').onclick=closeModal;
   $('#confirmDeletion').onclick=()=>{
    if(snapshot!==storageSnapshot||selectedEvent(eventBook)!==current||!events.length)return;
-   if(saveBook({active:events[0].id,events})){
+   if(saveBook({...eventBook,active:events[0].id,events})){
     resetEventView();closeModal();render();toast(ui('已刪除活動'));
    }
   };
