@@ -19,31 +19,80 @@ function eventSummary(data,report=revenueReport(data)){
  }
  return {totals,parts:[...categories.values()].sort((a,b)=>b.revenue-a.revenue||b.qty-a.qty)};
 }
-function eventForm(editing){
+// Give copied products independent internal IDs while retaining the displayed SKUs.
+function copyEventCatalog(source){
+ const data=fresh();
+ for(const key of ['products','categories','categoryIds','hiddenCategories','coupons','promotions']){
+  if(source[key]!==undefined)data[key]=structuredClone(source[key]);
+ }
+ const ids=new Map(data.products.map(p=>[p.id,uid()]));
+ function rebind(rule){
+  for(const req of rule.requires||[])req.id=ids.get(req.id);
+ }
+ for(const p of data.products){
+  const remaining=stock(source,p);
+  p.initial=Math.max(0,remaining);
+  // A negative balance means the extra display item has already been sold.
+  if(remaining<0)p.sellDisplay=false;
+  p.id=ids.get(p.id);
+  rebind(p);
+ }
+ for(const rule of data.promotions||[]){
+  rule.id=uid();
+  if(rule.productId)rule.productId=ids.get(rule.productId);
+  for(const key of ['productIds','excludedProductIds']){
+   if(rule[key])rule[key]=rule[key].map(id=>ids.get(id));
+  }
+  rebind(rule);
+ }
+ return data;
+}
+function eventForm(editing,sourceId=''){
  const current=selectedEvent(eventBook),day=localDay(new Date());
+ const original=eventBook.events.find(e=>e.id===sourceId);
+ const suggested=original?(eventName(original).slice(0,48)+' · '+ui('副本')):'';
  openModal(uiTemplate`<form id="eventForm">
-  <h2>${ui(editing?'編輯活動資料':'新增活動')}</h2>
-  <label>活動名稱（場次）<input name="eventName" maxlength="60" required value="${editing?esc(current.name):''}"></label>
+  <h2>${ui(editing?'編輯活動資料':original?'複製活動':'新增活動')}</h2>
+  <label>活動名稱（場次）<input name="eventName" maxlength="60" required value="${esc(editing?current.name:suggested)}"></label>
   <div class="event-dates"><label>開始日期<input required name="start" type="date" value="${editing?current.start:day}"></label>
   <label>結束日期<input required name="end" type="date" value="${editing?current.end:day}"></label></div>
   ${editing?'':uiTemplate`<fieldset><legend>活動資料</legend>
   <label><input type="radio" name="mode" value="empty" checked>從空白開始</label>
+  <label><input type="radio" name="mode" value="copy">複製其他活動的商品、分類與優惠</label>
+  <div id="copyOptions" hidden>
+   <label>來源活動<select name="sourceEvent">${eventBook.events.map(e=>`<option value="${e.id}">${esc(eventName(e))} · ${e.start}</option>`).join('')}</select></label>
+   <p>沿用來源活動的剩餘庫存與優惠碼，不複製交易紀錄與印製成本。來源活動不變。</p>
+  </div>
   <label><input type="radio" name="mode" value="move">移入目前整份存檔</label>
-  <p>${esc(eventName(current))} · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
-  <p id="moveWarning" hidden>移入後，原活動只保留名稱與日期。所有活動仍共用同一份設計。</p></fieldset>`}
+  <div id="moveWarning" hidden><p>${esc(eventName(current))} · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
+  <p>移入後，原活動只保留名稱與日期。所有活動仍共用同一份設計。</p></div></fieldset>`}
   <p id="eventError" role="alert"></p><div class="formactions"><button type="button" id="cancelEvent">取消</button><button type="submit" class="primary">${ui(editing?'儲存':'建立並切換')}</button></div></form>`);
  const form=$('#eventForm');
  $('#cancelEvent').onclick=closeModal;
- form.onchange=()=>{if(!editing)$('#moveWarning').hidden=form.elements.mode.value!=='move'};
+ if(!editing){
+  form.elements.sourceEvent.value=original?.id||current.id;
+  if(original)form.elements.mode.value='copy';
+  const showMode=()=>{
+   const mode=form.elements.mode.value;
+   $('#moveWarning').hidden=mode!=='move';
+   $('#copyOptions').hidden=mode!=='copy';
+   form.elements.sourceEvent.disabled=mode!=='copy';
+  };
+  form.onchange=showMode;
+  showMode();
+  if(original)form.elements.eventName.select();
+ }
  form.onsubmit=ev=>{
   ev.preventDefault();
   const fields=new FormData(form),name=fields.get('eventName').trim(),start=fields.get('start'),end=fields.get('end');
   const error=s=>$('#eventError').textContent=ui(s);
   if(!name||eventBook.events.some(e=>(!editing||current.id!==e.id)&&e.name===name))return error('請填寫不重複的活動名稱');
   if(!validEventDay(start)||!validEventDay(end)||end<start)return error('請確認活動日期範圍');
-  const move=fields.get('mode')==='move';
+  const move=fields.get('mode')==='move',copy=fields.get('mode')==='copy';
+  const source=copy&&eventBook.events.find(e=>e.id===fields.get('sourceEvent'));
+  if(copy&&!source)return error('請選擇來源活動');
   if(move&&!window.confirm(ui('確認移動整份存檔？原活動將清空。')))return;
-  const next=editing?{...current,name,start,end}:{id:uid(),name,start,end,data:move?db:fresh()};
+  const next=editing?{...current,name,start,end}:{id:uid(),name,start,end,data:move?db:copy?copyEventCatalog(source.data):fresh()};
   const events=eventBook.events.map(e=>e!==current?e:editing?next:move?{...e,data:fresh()}:e);
   if(!editing)events.unshift(next);
   if(!saveBook({...eventBook,active:next.id,events}))return error('活動未儲存，請確認儲存空間與其他分頁。');
@@ -59,10 +108,11 @@ function eventsHTML(){
   <div class="event-list"><div class="row"><h2>活動列表</h2><button class="primary" id="newEvent">＋ 新增活動</button></div>
   ${eventBook.events.map(e=>{
    const {totals:t}=e===active?report:revenueReport(e.data);
-   return uiTemplate`<button type="button" data-event-id="${e.id}" aria-pressed="${e===active}">
+   return uiTemplate`<div class="event-card"><button type="button" data-event-id="${e.id}" aria-pressed="${e===active}">
    <span class="row"><strong>${esc(eventName(e))}</strong><small>${ui(e===active?'使用中':'切換活動')}</small></span>
    <span class="event-period">${e.start} – ${e.end}</span>
-   <span class="event-preview"><span>總成本　${money(t.cost)}</span><span>利潤　<b class="${profitClass(t.profit)}">${profitText(t.profit)}</b></span></span></button>`
+   <span class="event-preview"><span>總成本　${money(t.cost)}</span><span>利潤　<b class="${profitClass(t.profit)}">${profitText(t.profit)}</b></span></span></button>
+   <button type="button" data-copy-event="${e.id}" aria-label="${esc(ui('複製活動')+' · '+eventName(e))}">複製活動</button></div>`
   }).join('')}</div>
   <div class="event-report"><div class="row"><div><h2>${esc(eventName(active))}</h2><span class="event-period">${active.start} – ${active.end}</span></div><div class="event-tools"><button id="editEvent">編輯活動資料</button><button id="deleteEvent" ${eventBook.events.length===1?'disabled':''}>刪除活動</button></div></div>
   ${eventBook.events.length===1?ui('<p>至少需保留一筆活動。</p>'):''}
@@ -104,6 +154,9 @@ function bindEvents(){
  const blocked=()=>{if(!hasEventCart())return false;toast(ui('請先完成結帳或清空購物袋，再切換活動。'));return true};
  $('#newEvent').onclick=()=>{if(!blocked())eventForm(false)};
  $('#deleteEvent').onclick=()=>{if(!blocked())deleteCurrentEvent()};
+ document.querySelectorAll('[data-copy-event]').forEach(b=>b.onclick=()=>{
+  if(!blocked())eventForm(false,b.dataset.copyEvent);
+ });
  $('#editEvent').onclick=()=>eventForm(true);
  document.querySelectorAll('[data-event-id]').forEach(b=>b.onclick=()=>{
   const active=b.dataset.eventId;

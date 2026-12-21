@@ -4,9 +4,19 @@
 .events-view .row,.event-preview,.event-chart-head,.event-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .events-view .row>div{min-width:0}
 .event-list,.event-report{min-width:0}
-.event-list>button,.event-report{border:1px solid var(--line);background:var(--design-surface,#fff);border-radius:16px;padding:clamp(16px,1.6vw,26px)}
-.event-list>button{display:block;width:100%;text-align:left;margin-top:14px;padding:17px;white-space:normal;color:inherit;line-height:1.6}
-.event-list>button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.event-card,.event-report{border:1px solid var(--line);background:var(--design-surface,#fff);border-radius:16px;padding:clamp(16px,1.6vw,26px)}
+.event-card{margin-top:14px;padding:0}
+.event-card [data-event-id]{display:block;width:100%;text-align:left;padding:16px;border:0;border-radius:16px;background:transparent;white-space:normal;color:inherit;line-height:1.6}
+.event-card [data-copy-event]{display:block;margin:0 16px 12px auto;padding:6px 12px;min-height:38px;font-size:14px;color:var(--green)}
+#eventForm #copyOptions,#eventForm #moveWarning,.past-products{padding:12px 14px;background:#f1f6f3;color:#24473b;border-radius:10px;margin:6px 0 12px;line-height:1.6}
+#eventForm #copyOptions label,.past-products label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+#eventForm fieldset,#copyOptions select,.past-products select{min-width:0;max-width:100%}
+.past-products summary{cursor:pointer;font-weight:600}
+.past-products label{margin-top:10px}
+.past-products p,#copyOptions p{font-size:14px}
+.past-products button{min-height:44px}
+
+.event-card:has([aria-pressed=true]){border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .event-list strong{font-size:17px;overflow-wrap:anywhere}
 .event-list small{font-size:13px;color:var(--green);font-weight:600}
 .event-list [aria-pressed=true] small{background:#e5f2eb;border-radius:20px;padding:3px 10px;color:#235441}
@@ -45,3 +55,22 @@
 
 .event-mobile-name{display:none}
 @media(max-width:800px){.brand .event-mobile-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.brand .eyebrow{display:none}}
+
+@media(max-width:560px){
+ #modal:has(#eventForm){padding:18px;max-height:94dvh}
+ #eventForm .formactions{margin-top:14px;flex-wrap:wrap}
+ #eventForm fieldset{margin-top:10px;padding:10px}
+ #eventForm .event-dates{gap:8px;margin-top:8px}
+ #eventForm #copyOptions{padding:10px;margin-bottom:6px}
+ #eventForm h2{margin:0 0 10px}
+ #eventForm input[type=date]{width:100%}
+}
+@media(min-width:350px) and (max-width:560px){
+ #eventForm input[type=date]{padding-inline:6px;font-size:14px}
+ #eventForm .event-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:720px){
+ #modal:has(#eventForm){padding:14px;max-height:96dvh}
+ #eventForm h2{margin:0 0 6px}
+ #eventForm .formactions{margin-top:10px}
+}

@@ -1,5 +1,12 @@
 [
   {
+    "id": "copy-event-catalog",
+    "status": "published",
+    "date": "2026-12-21",
+    "title": "複製活動與沿用商品",
+    "description": "新活動可複製其他場次的商品、分類、優惠與優惠碼，庫存沿用來源活動的剩餘數量，交易與成本歸零。新增商品也能單獨帶入過去的商品，預填原起始庫存並可修改。"
+  },
+  {
     "id": "shared-event-design",
     "status": "published",
     "date": "2026-12-21",

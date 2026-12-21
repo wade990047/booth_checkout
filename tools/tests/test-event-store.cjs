@@ -43,3 +43,47 @@ for(const damage of [
  const broken=structuredClone(packed);damage(broken);assert.throws(()=>ctx.readBook(broken));
 }
 console.log('PASS: legacy migration, fixed array round-trip, event totals, duplicate and invalid backups');
+
+ctx.uid=require('node:crypto').randomUUID;
+const source=structuredClone(first.data);
+source.hiddenCategories=[p.category];
+source.promotions.find(rule=>rule.type==='order_all').excludedProductIds=[p.id];
+const snapshot=structuredClone(source);
+const copy=ctx.copyEventCatalog(source);
+assert(ctx.validateData(copy));
+assert.equal(copy.transactions.length,0);
+assert.equal(copy.printCosts,undefined);
+assert.deepEqual(copy.hiddenCategories,source.hiddenCategories);
+assert.deepEqual(copy.coupons,source.coupons);
+assert.equal(copy.promotions.find(rule=>rule.type==='order_all').excludedProductIds[0],copy.products[0].id);
+for(const [i,item] of copy.products.entries()){
+ assert.equal(ctx.stock(copy,item),Math.max(0,ctx.stock(source,source.products[i])));
+ assert.equal(ctx.availableStock(copy,item),ctx.availableStock(source,source.products[i]));
+ assert.equal(item.sku,source.products[i].sku);
+ assert.notEqual(item.id,source.products[i].id);
+}
+const quote=d=>ctx.priceCart(d,Object.fromEntries(d.products.map(x=>[x.id,2])),d.coupons[0].code).total;
+assert.equal(quote(copy),quote(source));
+const twice=ctx.copyEventCatalog(copy);
+assert.equal(ctx.readBook(ctx.packBook({active:'one',events:[{...first,id:'one',data:copy},{...first,id:'two',name:'Two',data:twice}]})).events.length,2);
+const single=ctx.previousProductDraft(copy,source,source.products[0]);
+assert.notEqual(ctx.categorySku(single.draft,single.item.category,single.item.baseSku),p.sku);
+assert.equal(single.item.initial,p.initial);
+assert.equal(ctx.previousProductDraft(ctx.fresh(),source,{...p,initial:0}).item.initial,0);
+for(const [remaining,display,expected] of [[-1,true,0],[0,true,1],[0,false,0],[7,true,8]]){
+ const test=structuredClone(source);
+ test.products[0].initial=remaining+1;
+ test.products[0].sellDisplay=display;
+ const result=ctx.copyEventCatalog(test);
+ assert.equal(result.products[0].initial,Math.max(0,remaining));
+ assert.equal(ctx.availableStock(result,result.products[0]),expected);
+ assert(ctx.validateData(result));
+}
+assert.equal(single.item.image,p.image);
+const blank=ctx.previousProductDraft(ctx.fresh(),source,source.products[0]);
+assert.deepEqual([...blank.draft.categories],p.categories);
+assert.equal(blank.draft.products.length,0);
+copy.products[0].name='edited';
+copy.coupons.length=0;
+assert.deepEqual(source,snapshot);
+console.log('PASS: event copies, isolated inventories, offer references, reusable products and collision-free SKUs');
