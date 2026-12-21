@@ -3,11 +3,11 @@ const TOUR_KEY='little-booth-tour-v1';
 const starterURL=new URL('../../data/examples/booth-example.json',document.currentScript.src);
 
 function canLoadStarter(){
- if(previewMode||Object.keys(manualCart).length)return false;
+ if(previewMode||bookReadFailed||eventBook.events.length!==1||Object.keys(manualCart).length)return false;
  if(['products','categories','transactions','coupons','promotions','hiddenCategories','categoryIds','printCosts'].some(k=>Object.keys(db[k]||{}).length))return false;
  try{
   const raw=localStorage.getItem(KEY);
-  return raw===storageSnapshot&&(raw===null||validateData(JSON.parse(raw)));
+  return raw===storageSnapshot&&(raw===null||!!readBook(JSON.parse(raw)));
  }catch{return false}
 }
 
@@ -81,7 +81,6 @@ function startFirstVisitTour(){
  if(document.getElementById('firstVisitTour'))return;
  const language=currentLanguage(),index=language==='en'?1:language==='ja'?2:0;
  const text=values=>values[index];
- const entry={page,section};
  const steps=[
   ['shop','','.shop-create [data-action="new"], .mobile-create',['先建立你的商品','Start with your products','まず商品を登録'],['在這裡新增商品名稱、價格、庫存與圖片，也能選擇多個分類及商品編號。教學結束後就可以開始建立。','Add a name, price, stock and image here. You can choose multiple categories and a product code. Start creating after the tour.','商品名・価格・在庫・画像を登録し、複数のカテゴリと商品番号を設定できます。ガイド終了後に登録を始めましょう。']],
   ['shop','','.checkout .row, .bagbar',['選購與結帳','Shopping and checkout','商品選択と会計'],['點選商品加入購物袋，以加減按鈕或直接輸入調整數量。優惠會自動計算；確認收款後按結帳，才會記錄交易並扣除庫存。','Add products to the bag and adjust quantities with the buttons or number input. Discounts calculate automatically. After collecting payment, check out to record the sale and update stock.','商品を選び、ボタンまたは直接入力で数量を調整します。割引は自動計算されます。代金を受け取ってから会計を確定すると、取引が記録され在庫が更新されます。']],
@@ -97,7 +96,7 @@ function startFirstVisitTour(){
  const labels={skip:text(['跳過教學','Skip tour','スキップ']),back:text(['上一步','Back','戻る']),next:text(['下一步','Next','次へ']),done:text(['開始使用','Get started','利用を開始']),name:text(['首次使用導覽','Quick start tour','はじめてのガイド'])};
  let step=0,frame=0,starter=null;
  const previewRequest=new AbortController();
- const focusBefore=document.activeElement,scrollBefore={x:window.scrollX,y:window.scrollY};
+ const focusBefore=document.activeElement;
  const dialog=document.createElement('dialog');dialog.id='firstVisitTour';dialog.setAttribute('aria-labelledby','tourTitle');
  dialog.innerHTML=`<div class="tour-focus" aria-hidden="true"></div><section class="tour-card"><div class="tour-heading"><span>${esc(labels.name)}</span><button type="button" data-tour="skip">${esc(labels.skip)}</button></div><div class="tour-progress" aria-hidden="true"></div><div class="tour-copy" aria-live="polite" aria-atomic="true"><small id="tourCount"></small><h2 id="tourTitle"></h2><p id="tourDescription"></p></div><div class="tour-actions"><button type="button" data-tour="back">${esc(labels.back)}</button><button type="button" class="primary" data-tour="next"></button></div></section>`;
  document.body.append(dialog);
@@ -155,8 +154,8 @@ function startFirstVisitTour(){
  function finish(){
   try{localStorage.setItem(TOUR_KEY,'done')}catch{try{sessionStorage.setItem(TOUR_KEY,'done')}catch{}}
   cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);document.removeEventListener('scroll',schedule,true);
-  paint(entry.page,entry.section,starter&&canLoadStarter());
-  dialog.close();dialog.remove();window.scrollTo(scrollBefore.x,scrollBefore.y);if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
+  paint('shop','',starter&&canLoadStarter());
+  dialog.close();dialog.remove();window.scrollTo({top:0,left:0,behavior:"instant"});if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
   previewRequest.abort();
   offerStarter(text,starter);
  }

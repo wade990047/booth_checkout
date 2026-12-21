@@ -2030,7 +2030,7 @@ Object.assign(uiDictionary,{
  '新分類與編號將隨商品一起儲存。':['New categories and codes save with this product.','新しいカテゴリと番号は商品と一緒に保存します。'],
  '其他分頁已更新資料，請核對購物袋並重新套用優惠碼。':['Another tab updated data. Check the bag and reapply the coupon.','別タブで更新されました。カートを確認してクーポンを再適用してください。'],
  '請核對商品與應收，再按結帳':['Check items and total, then press checkout again','商品と合計を確認し、再度会計してください'],
- '資料保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份，匯入會取代目前資料。':['Data stays in this browser. Export regularly. Import replaces current data.','データはこのブラウザのみに保存されます。定期的にバックアップしてください。読み込みで上書きされます。'],
+ '資料保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份，匯入會取代目前資料。':['Data stays in this browser. Export regularly. Import replaces all events.','データはこのブラウザのみに保存されます。定期的にバックアップしてください。読み込みで上書きされます。'],
  '出攤流程':['Daily checklist','出店の流れ'],'常見問題':['Frequently asked questions','よくある質問'],
  "開攤前":["Before opening","開店前"],
  "新增商品並設定分類、價格與庫存。確認優惠條件和裝置時間，再匯出一份備份。":["Add products, assign categories and set prices and stock. Check offer rules and the device clock, then export a backup.","商品を登録し、カテゴリ・価格・在庫を設定します。割引条件と端末の時刻を確認し、バックアップを書き出します。"],
@@ -2046,7 +2046,7 @@ Object.assign(uiDictionary,{
  "如何對帳和計算利潤？":["How do I check sales and profit?","取引と利益の確認方法は？"],
  "在「逐筆交易」查看明細、補寫備註。刪除交易會返還庫存。在「商品營收」填入每種商品的整批印製總成本並儲存。利潤等於折扣後營收減去總成本。":["Review orders and add notes in Orders. Deleting an order restores stock. In Product revenue, save the total printing cost for each batch. Profit equals revenue after discounts minus total costs.","「取引一覧」で明細を確認し、メモを追加できます。取引を削除すると在庫が戻ります。「商品別売上」で商品ごとの印刷費総額を保存します。利益は割引後の売上から総費用を引いた額です。"],
  "換裝置時怎麼搬移資料？":["How do I move to another device?","端末を変更するには？"],
- "先結帳並儲存修改，再從原裝置匯出 JSON 備份。新裝置若已有資料，請先另存一份備份。匯入前核對商品與交易筆數，確認後會取代目前資料並清空購物袋。":["Finish checkout and save edits before exporting a JSON backup. Back up any existing data on the new device separately. Check product and order counts before confirming. Import replaces current data and clears the bag.","会計と変更の保存を済ませ、元の端末で JSON を書き出します。新端末の既存データも別途保存してください。商品数と取引件数を確認して読み込むと、現在のデータが上書きされ、バッグが空になります。"]
+ "先結帳並儲存修改，再從原裝置匯出 JSON 備份。新裝置若已有資料，請先另存一份備份。匯入前核對商品與交易筆數，確認後會取代全部活動並清空購物袋。":["Finish checkout and save edits before exporting a JSON backup. Back up any existing data on the new device separately. Check product and order counts before confirming. Import replaces current data and clears the bag.","会計と変更の保存を済ませ、元の端末で JSON を書き出します。新端末の既存データも別途保存してください。商品数と取引件数を確認して読み込むと、全イベントが上書きされ、バッグが空になります。"]
 });
 Object.assign(uiDictionary,{'調整庫存':['Adjust stock','在庫調整'],' ＋ 展示 1':[' + 1 display',' ＋ 展示 1'],'請填寫正確庫存':['Check stock','在庫を確認してください']});
 Object.assign(uiDictionary,{'編輯優惠碼':['Edit coupon','クーポン編集'],'刪除優惠碼？':['Delete coupon?','クーポンを削除しますか？'],'請確認優惠碼與折抵數值':['Check code and value','コードと割引額を確認してください']});
@@ -2059,6 +2059,181 @@ Object.assign(uiDictionary,{
  '上一筆':['Last order','前回の注文'],'已記錄':['Recorded','記録済み'],'查看明細':['Details','詳細'],'清除篩選':['Clear filters','絞り込み解除'],'已省':['Saved','割引額'],'＋ 備註':['+ Note','＋ メモ'],'點選商品，開始這筆交易。':['Select a product to start.','商品を選択してください。'],'更多操作':['More actions','その他'],
  '每單不限組數':['Unlimited sets per order','注文ごとのセット数制限なし'],'編輯活動':['Edit offer','特典を編集'],'顯示於現場結帳上方':['Show at checkout','会計画面に表示'],'試用資料僅暫存於此頁，離開試用即清除。匯出僅包含範例資料。':['Demo data lasts only for this session. Exports include demo data only.','デモ終了時にデータは消去されます。書き出し対象はデモデータのみです。'],
  '明細':['Details','詳細'],'調整':['Adjust','調整'],'試用不會改動原有資料，按「結束試用」即可退出。':['Demo leaves your data unchanged. Select Exit demo to return.','元のデータに影響しません。デモを終了すると戻ります。']
+});
+Object.assign(uiDictionary, {
+ "售出數量":["Units sold","販売数量"],
+ "售出":["Sold","販売数"],
+ "營收":["Revenue","売上"],
+ "筆交易":["orders","件の取引"],
+ "活動歷程選單":["Event history menu","出店履歴メニュー"],
+ "活動歷程": [
+  "Event history",
+  "出店履歴"
+ ],
+ "場次": [
+  "Events",
+  "出店"
+ ],
+ "初始活動": [
+  "Initial event",
+  "初期イベント"
+ ],
+ "切換活動，查看各場營收與成本。": [
+  "Switch events to review sales and costs.",
+  "イベントごとの売上と費用を確認できます。"
+ ],
+ "活動列表": [
+  "Events",
+  "イベント一覧"
+ ],
+ "新增活動": [
+  "New event",
+  "イベントを追加"
+ ],
+ "編輯活動資料": [
+  "Edit event",
+  "イベントを編集"
+ ],
+ "活動名稱（場次）": [
+  "Event name",
+  "イベント名"
+ ],
+ "開始日期": [
+  "Start date",
+  "開始日"
+ ],
+ "結束日期": [
+  "End date",
+  "終了日"
+ ],
+ "活動資料": [
+  "Event data",
+  "イベントデータ"
+ ],
+ "從空白開始": [
+  "Start empty",
+  "空の状態で開始"
+ ],
+ "移入目前整份存檔": [
+  "Move the entire current ledger here",
+  "現在のデータをすべて移動"
+ ],
+ "移入後，原活動只保留名稱與日期，商品、交易、成本及設定都會移至新活動。": [
+  "Only the original name and dates will remain. All products, sales, costs and settings move to this event.",
+  "元のイベントには名前と日付だけが残り、商品・取引・費用・設定は新しいイベントに移動します。"
+ ],
+ "建立並切換": [
+  "Create and switch",
+  "作成して切り替える"
+ ],
+ "請填寫不重複的活動名稱": [
+  "Enter a unique event name.",
+  "重複しないイベント名を入力してください。"
+ ],
+ "請確認活動日期範圍": [
+  "Check the start and end dates.",
+  "日付の範囲を確認してください。"
+ ],
+ "確認移動整份存檔？原活動將清空。": [
+  "Move the entire ledger? The original event will be emptied.",
+  "全データを移動しますか？元のイベントは空になります。"
+ ],
+ "活動未儲存，請確認儲存空間與其他分頁。": [
+  "Event not saved. Check storage and other tabs.",
+  "保存できません。空き容量と他のタブをご確認ください。"
+ ],
+ "切換活動": [
+  "Switch event",
+  "切り替え"
+ ],
+ "使用中": [
+  "Active",
+  "使用中"
+ ],
+ "商品分類佔比": [
+  "Category breakdown",
+  "カテゴリ別の割合"
+ ],
+ "勾選分類查看佔比。多分類商品只計入主分類，日期僅供標記。": [
+  "Select categories to compare their shares. Each product counts only in its primary category. Dates are labels, not filters.",
+  "カテゴリを選んで割合を比較できます。商品はメインカテゴリでのみ集計し、期間による絞り込みは行いません。"
+ ],
+ "取消全選": [
+  "Clear selection",
+  "すべて解除"
+ ],
+ "全選": [
+  "Select all",
+  "すべて選択"
+ ],
+ "已選營收": [
+  "Selected revenue",
+  "選択した売上"
+ ],
+ "佔比": [
+  "Share",
+  "割合"
+ ],
+ "新增商品後即可查看分類統計。": [
+  "Add products to see category totals.",
+  "商品を追加すると集計が表示されます。"
+ ],
+ "請先完成結帳或清空購物袋，再切換活動。": [
+  "Check out or clear the bag before switching events.",
+  "会計を完了するかバッグを空にしてから切り替えてください。"
+ ],
+ "已切換活動": [
+  "Event switched",
+  "切り替えました"
+ ],
+ "至少需保留一筆活動。": [
+  "Keep at least one event.",
+  "イベントを最低 1 件残してください。"
+ ],
+ "刪除活動": [
+  "Delete event",
+  "イベントを削除"
+ ],
+ "刪除後，活動內的商品、圖片、交易、優惠、成本及設定將全數移除，無法復原。需要先備份嗎？": [
+  "All products, images, sales, discounts, costs and settings in this event will be permanently deleted. Back up first?",
+  "このイベントの商品・画像・取引・割引・費用・設定がすべて削除され、元に戻せません。先にバックアップしますか？"
+ ],
+ "先匯出全部活動": [
+  "Back up all events",
+  "全イベントを保存"
+ ],
+ "繼續刪除": [
+  "Continue deletion",
+  "削除を続ける"
+ ],
+ "最後確認": [
+  "Final confirmation",
+  "最終確認"
+ ],
+ "永久刪除活動及全部內容？": [
+  "Permanently delete this event and all its contents?",
+  "イベントとすべての内容を完全に削除しますか？"
+ ],
+ "永久刪除": [
+  "Delete permanently",
+  "完全に削除"
+ ],
+ "已刪除活動": [
+  "Event deleted",
+  "削除しました"
+ ],
+ "將取代全部活動並清空購物袋，請先匯出備份。": [
+  "This replaces all events and clears the bag. Back up first.",
+  "全イベントを置き換え、バッグを空にします。先にバックアップしてください。"
+ ],
+ "活動數量": [
+  "Events",
+  "イベント数"
+ ],
+ "匯出包含全部活動。匯入將取代全部活動，請先備份。": [
+  "Backups include all events. Import replaces all events. Back up first.",
+  "バックアップには全イベントが含まれます。読み込みですべて置き換わるため、先に保存してください。"
+ ]
 });
 const uiPattern=new RegExp(Object.keys(uiDictionary).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'g');
 function ui(text,language=currentLanguage()){

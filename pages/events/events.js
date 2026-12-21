@@ -1,0 +1,143 @@
+let eventFilter=null,eventMetric='revenue';
+function hasEventCart(){return reviewCart||!!orderNote||Object.keys(manualCart).length>0}
+function resetEventView(){
+ resetCart();lastSale=null;designDraft=null;category='所有';collapsed=innerWidth<801;
+ query=inventoryQuery=inventoryCategory=managedSource=managedQuery=orderSearch=fromDay=toDay=revenueQuery=revenueCategory='';
+ for(const s of [inventorySelection,managedCategorySelection,managedProductSelection,categoryDrafts,costDrafts])s.clear();
+ categoryCreateDraft=null;eventFilter=null;
+}
+function eventName(e){return e.name==='初始活動'?ui(e.name):e.name}
+function eventSummary(data,report=revenueReport(data)){
+ const {rows,totals}=report;
+ const categories=new Map(data.categories.map(c=>[c,{name:c,qty:0,revenue:0}]));
+ const products=new Map(data.products.map(p=>[p.id,p]));
+ for(const row of rows){
+  const name=products.get(row.id).category||'';
+  if(!categories.has(name))categories.set(name,{name,qty:0,revenue:0});
+  const bucket=categories.get(name);
+  bucket.qty+=row.qty;bucket.revenue+=row.revenue;
+ }
+ return {totals,parts:[...categories.values()].sort((a,b)=>b.revenue-a.revenue||b.qty-a.qty)};
+}
+function eventForm(editing){
+ const current=selectedEvent(eventBook),day=localDay(new Date());
+ openModal(uiTemplate`<form id="eventForm">
+  <h2>${ui(editing?'編輯活動資料':'新增活動')}</h2>
+  <label>活動名稱（場次）<input name="eventName" maxlength="60" required value="${editing?esc(current.name):''}"></label>
+  <div class="event-dates"><label>開始日期<input required name="start" type="date" value="${editing?current.start:day}"></label>
+  <label>結束日期<input required name="end" type="date" value="${editing?current.end:day}"></label></div>
+  ${editing?'':uiTemplate`<fieldset><legend>活動資料</legend>
+  <label><input type="radio" name="mode" value="empty" checked>從空白開始</label>
+  <label><input type="radio" name="mode" value="move">移入目前整份存檔</label>
+  <p>${esc(eventName(current))} · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
+  <p id="moveWarning" hidden>移入後，原活動只保留名稱與日期，商品、交易、成本及設定都會移至新活動。</p></fieldset>`}
+  <p id="eventError" role="alert"></p><div class="formactions"><button type="button" id="cancelEvent">取消</button><button type="submit" class="primary">${ui(editing?'儲存':'建立並切換')}</button></div></form>`);
+ const form=$('#eventForm');
+ $('#cancelEvent').onclick=closeModal;
+ form.onchange=()=>{if(!editing)$('#moveWarning').hidden=form.elements.mode.value!=='move'};
+ form.onsubmit=ev=>{
+  ev.preventDefault();
+  const fields=new FormData(form),name=fields.get('eventName').trim(),start=fields.get('start'),end=fields.get('end');
+  const error=s=>$('#eventError').textContent=ui(s);
+  if(!name||eventBook.events.some(e=>(!editing||current.id!==e.id)&&e.name===name))return error('請填寫不重複的活動名稱');
+  if(!validEventDay(start)||!validEventDay(end)||end<start)return error('請確認活動日期範圍');
+  const move=fields.get('mode')==='move';
+  if(move&&!window.confirm(ui('確認移動整份存檔？原活動將清空。')))return;
+  const next=editing?{...current,name,start,end}:{id:uid(),name,start,end,data:move?db:fresh()};
+  const events=eventBook.events.map(e=>e!==current?e:editing?next:move?{...e,data:fresh()}:e);
+  if(!editing)events.unshift(next);
+  if(!saveBook({active:next.id,events}))return error('活動未儲存，請確認儲存空間與其他分頁。');
+  if(!editing)resetEventView();
+  closeModal();render();
+ };
+}
+function eventsHTML(){
+ if(previewMode)return uiTemplate`<section class="view"><p class="transaction">請先結束試用</p></section>`;
+ const active=selectedEvent(eventBook);
+ const report=revenueReport(active.data);
+ return uiTemplate`<section class="view events-view">
+  <div class="event-list"><div class="row"><h2>活動列表</h2><button class="primary" id="newEvent">＋ 新增活動</button></div>
+  ${eventBook.events.map(e=>{
+   const {totals:t}=e===active?report:revenueReport(e.data);
+   return uiTemplate`<button type="button" data-event-id="${e.id}" aria-pressed="${e===active}">
+   <span class="row"><strong>${esc(eventName(e))}</strong><small>${ui(e===active?'使用中':'切換活動')}</small></span>
+   <span class="event-period">${e.start} – ${e.end}</span>
+   <span class="event-preview"><span>總成本　${money(t.cost)}</span><span>利潤　<b class="${profitClass(t.profit)}">${profitText(t.profit)}</b></span></span></button>`
+  }).join('')}</div>
+  <div class="event-report"><div class="row"><div><h2>${esc(eventName(active))}</h2><span class="event-period">${active.start} – ${active.end}</span></div><div class="event-tools"><button id="editEvent">編輯活動資料</button><button id="deleteEvent" ${eventBook.events.length===1?'disabled':''}>刪除活動</button></div></div>
+  ${eventBook.events.length===1?ui('<p>至少需保留一筆活動。</p>'):''}
+  <div class="event-stats">${eventTotals(report.totals)}</div>
+  <div class="event-chart-head"><h3>商品分類佔比</h3><select id="eventMetric" aria-label="商品分類佔比"><option value="revenue">營收金額</option><option value="qty">售出數量</option></select></div>
+  <p>勾選分類查看佔比。多分類商品只計入主分類，日期僅供標記。</p>
+  <div id="eventChart"></div></div></section>`;
+}
+function profitClass(n){return n>0?'profit-positive':n<0?'profit-negative':''}
+function eventTotals(t){
+ return uiTemplate`<div>商品營收<strong>${money(t.revenue)}</strong></div><div>總成本<strong>${money(t.cost)}</strong></div><div>利潤<strong class="${profitClass(t.profit)}">${profitText(t.profit)}</strong></div>`;
+}
+function drawEventChart(parts){
+ const selected=parts.filter(p=>!eventFilter||eventFilter.has(p.name));
+ const sum=key=>selected.reduce((n,p)=>n+p[key],0);
+ const total=sum(eventMetric),segments=[];
+ let cursor=0;
+ const rows=parts.map((p,i)=>{
+  const checked=selected.includes(p);
+  const color=['#286556','#e4a448','#8181bd','#c76b56','#5793b2','#9aab52'][i]||'hsl('+i*137.5+' 46% 48%)';
+  const share=checked&&total?p[eventMetric]/total*100:0;
+  if(share){segments.push(color+' '+cursor+'% '+(cursor+share)+'%');cursor+=share}
+  return `<tr><td><label><input type="checkbox" data-part="${i}" ${checked?'checked':''}><i style="background:${color}"></i>${esc(p.name||ui('未分類'))}</label></td><td>${p.qty}</td><td>${money(p.revenue)}</td><td>${checked?share.toFixed(1)+'%':'—'}</td></tr>`
+ }).join('');
+ const chart=$('#eventChart');
+ chart.innerHTML=uiTemplate`<div class="event-ring" style="background:${total?'conic-gradient('+segments.join(',')+')':'var(--line)'}"><div aria-live="polite"><span>${ui(eventMetric==='qty'?'售出數量':'商品營收')}</span><strong>${eventMetric==='qty'?total:money(total)}</strong></div></div>
+ <div><div class="row"><strong>已選營收　${money(sum('revenue'))}</strong><button id="allParts">${ui(selected.length===parts.length?'取消全選':'全選')}</button></div>
+ <table><thead><tr><th>商品分類</th><th>售出</th><th>營收</th><th>佔比</th></tr></thead><tbody>${rows}</tbody></table>
+ ${parts.length?'':ui('<p>新增商品後即可查看分類統計。</p>')}</div>`;
+ $('#allParts').disabled=!parts.length;
+ $('#allParts').onclick=()=>{eventFilter=selected.length===parts.length?new Set():null;drawEventChart(parts);$('#allParts').focus({preventScroll:true})};
+ chart.querySelectorAll('[data-part]').forEach(box=>box.onchange=()=>{
+  eventFilter=new Set(Array.from(chart.querySelectorAll('[data-part]:checked'),n=>parts[n.dataset.part].name));
+  drawEventChart(parts);chart.querySelectorAll('[data-part]')[box.dataset.part].focus({preventScroll:true});
+ });
+}
+function bindEvents(){
+ if(page!=='events'||previewMode)return;
+ const blocked=()=>{if(!hasEventCart())return false;toast(ui('請先完成結帳或清空購物袋，再切換活動。'));return true};
+ $('#newEvent').onclick=()=>{if(!blocked())eventForm(false)};
+ $('#deleteEvent').onclick=()=>{if(!blocked())deleteCurrentEvent()};
+ $('#editEvent').onclick=()=>eventForm(true);
+ document.querySelectorAll('[data-event-id]').forEach(b=>b.onclick=()=>{
+  const active=b.dataset.eventId;
+  if(active===eventBook.active||blocked())return;
+  if(saveBook({...eventBook,active})){resetEventView();render();toast(ui('已切換活動')+' · '+eventName(selectedEvent(eventBook)))}
+ });
+ const {parts}=eventSummary(db);
+ $('#eventMetric').value=eventMetric;
+ $('#eventMetric').onchange=e=>{eventMetric=e.target.value;drawEventChart(parts)};
+ drawEventChart(parts);
+}
+
+function deleteCurrentEvent(){
+ if(eventBook.events.length<2||previewMode)return;
+ const current=selectedEvent(eventBook),events=eventBook.events.filter(e=>e!==current);
+ const snapshot=storageSnapshot;
+ openModal(uiTemplate`<h2>刪除活動 · 1 / 2</h2>
+ <p><strong>${esc(eventName(current))}</strong> · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
+ <p>刪除後，活動內的商品、圖片、交易、優惠、成本及設定將全數移除，無法復原。需要先備份嗎？</p>
+ <div class="formactions"><button id="cancelDeletion">取消</button><button id="backupEvents">先匯出全部活動</button><button id="continueDeletion">繼續刪除</button></div>`);
+ $('#cancelDeletion').onclick=closeModal;
+ $('#backupEvents').onclick=exportData;
+ $('#continueDeletion').onclick=()=>{
+  openModal(uiTemplate`<h2>最後確認 · 2 / 2</h2><p>永久刪除活動及全部內容？</p>
+   <p><strong>${esc(eventName(current))}</strong> · ${current.start} – ${current.end}</p>
+   <p>切換活動 → ${esc(eventName(events[0]))}</p>
+   <div class="formactions"><button id="stopDeletion">取消</button><button id="confirmDeletion">永久刪除</button></div>`);
+  $('#stopDeletion').focus();
+  $('#stopDeletion').onclick=closeModal;
+  $('#confirmDeletion').onclick=()=>{
+   if(snapshot!==storageSnapshot||selectedEvent(eventBook)!==current||!events.length)return;
+   if(saveBook({active:events[0].id,events})){
+    resetEventView();closeModal();render();toast(ui('已刪除活動'));
+   }
+  };
+ };
+}

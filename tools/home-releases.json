@@ -1,5 +1,12 @@
 [
   {
+    "id": "event-history",
+    "status": "published",
+    "date": "2026-12-21",
+    "title": "活動歷程與多活動備份",
+    "description": "依場次切換獨立存檔，用分類圓環圖比較售出數量與營收。支援新舊版備份，刪除活動前可先備份，並需兩次確認。完成或跳過教學後會回到現場結帳。"
+  },
+  {
     "id": "first-visit-starter",
     "status": "published",
     "date": "2026-12-21",
