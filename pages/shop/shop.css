@@ -1,0 +1,53 @@
+/* One continuous canopy across the checkout workspace, including the bag. */
+.workspace:has(.catalog) > .topbar{position:relative}
+.workspace:has(.catalog) > .topbar::before{
+ content:"";position:absolute;inset:0 0 auto;height:12px;pointer-events:none;
+ --canopy-light:color-mix(in srgb,var(--design-surface) 82%,#edc478);
+ background:
+  radial-gradient(ellipse 25% 70% at 25% 30%,var(--design-accent) 96%,transparent 100%),
+  radial-gradient(ellipse 25% 70% at 75% 30%,var(--canopy-light) 96%,transparent 100%),
+  linear-gradient(90deg,var(--design-accent) 50%,var(--canopy-light) 50%);
+ background-size:88px 100%,88px 100%,88px 32%;
+ background-repeat:round no-repeat
+}
+@media(max-width:800px){
+ .layout:has(.catalog){position:relative}
+ .workspace:has(.catalog) > .topbar::before{
+  height:5px;background-size:56px 100%,56px 100%,56px 32%
+ }
+}
+
+/* The strip is a non-interactive overlay. Only the real category buttons receive clicks. */
+.catalog .tabs{position:relative}
+/* When the slider leaves, paint the final selection in the same frame.
+   The shared button transition would otherwise fade it back from transparent. */
+.catalog .tabs > button.active{transition:none;filter:none}
+.catalog .tabs:has(.category-slide) > button.active{
+ background:transparent;color:var(--design-secondaryText)
+}
+.category-slide{
+ position:absolute;border-radius:11px;overflow:hidden;pointer-events:none;
+ background:var(--design-accent);z-index:1
+}
+.category-slide > span{display:block;position:relative}
+.catalog .tabs .category-slide button{position:absolute;background:transparent;color:white;transition:none}
+
+/* Receipt edges live inside the existing padding, clear of all controls. */
+.checkout{
+ --receipt-paper:color-mix(in srgb,var(--design-surface) 80%,#e8b13e);
+ --receipt-edge:color-mix(in srgb,var(--design-background) 58%,#b8842f);
+ --receipt-rule:color-mix(in srgb,var(--receipt-paper) 66%,#a67322);
+ --receipt-depth:8px;
+ border-left-color:var(--receipt-rule);
+ background:
+  conic-gradient(from 135deg at 50% 0,transparent 0 90deg,var(--receipt-edge) 91deg) top center/16px var(--receipt-depth) round no-repeat,
+  conic-gradient(from -45deg at 50% 100%,transparent 0 90deg,var(--receipt-edge) 91deg) bottom center/16px var(--receipt-depth) round no-repeat,
+  var(--receipt-paper);
+}
+.checkout .checkout-foot{background:var(--receipt-paper)}
+.checkout .empty{background:color-mix(in srgb,var(--receipt-paper) 86%,#cb9130)}
+.checkout .cartitem,.checkout .summary{border-color:var(--receipt-rule)}
+.checkout .sub{color:color-mix(in srgb,var(--design-muted) 38%,var(--design-text))}
+@media(max-width:800px){
+ .checkout{--receipt-depth:6px}
+}

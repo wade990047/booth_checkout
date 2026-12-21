@@ -1,7 +1,7 @@
 // shared/js/shell.js
 
 function render(){const scroll=$('.catalog .tabs')?.scrollLeft||0;const bagScroll=$('.cartitems')?.scrollTop||0;if(Object.keys(manualCart).length)lastSale=null;if(page!=='design')designDraft=null;refreshGiftCart();const totals=priceCart(db,cart,code,manualCart),count=totals.items.reduce((s,i)=>s+i.qty,0);$('#app').innerHTML=uiTemplate`<div class="layout"><aside class="sidebar"><div class="brand"><div class="brandmark">▧</div><div><strong>小攤日常</strong><div class="eyebrow">LITTLE BOOTH</div>${previewMode?'':'<div class="event-mobile-name">'+esc(eventName(selectedEvent(eventBook)))+'</div>'}</div></div><nav class="nav">${mainNavigation()}</nav><div class="sidefoot">${previewMode?ui("試用資料僅暫存於此頁") : ui('<span class="statusdot">●</span> 資料儲存在此瀏覽器')}<br><span id="customFooter">讓每一次出攤，都井然有序。</span><br><button data-action="export">匯出備份</button> <button data-action="import">匯入備份</button></div></aside><main class="workspace"><header class="topbar"><div><h1>${{events:ui('活動歷程'),shop:ui('今天，也好好開攤。'),inventory:ui('庫存總覽'),categories:ui('分類管理'),history:ui('每一筆，都是小小收穫。')}[page]}</h1><div class="sub">${previewMode?'':esc(eventName(selectedEvent(eventBook)))+'　·　'}${new Intl.DateTimeFormat(currentLocale(),{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date())}　／　${{shop:ui('把喜歡的小物，帶回日常。'),inventory:ui('掌握商品數量，安心迎接下一位客人。'),categories:ui('管理分類與商品歸屬。'),events:ui('切換活動，查看各場營收與成本。'),history:ui('記錄每一份喜歡。'),revenue:ui('掌握營收、折扣與成本。'),promotions:ui('管理優惠碼、商品組合與分類滿額贈。'),design:ui('自訂你的攤位風格，讓每個細節都剛剛好。')}[page]}</div></div><div class="actions">${headerTools(totals,count)}</div></header>${sectionTabs()}<div class="mainbody">${page==='events'?eventsHTML():page==='shop'?shopHTML():page==='inventory'?inventoryHTML():page==='categories'?categoriesHTML():page==='revenue'?revenueHTML():page==='design'?settingsScreen():page==='promotions'?promotionsHTML(section==='codes'):historyHTML()}${page==='shop'&&!collapsed?cartHTML(totals,count):''}</div></main></div>`;
- disableInputHistory($('#app'));document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>requestPageChange(b.dataset.page));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action,b.dataset.id));document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;render();window.scrollTo(0,0)});document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>change(b.dataset.add,1));document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>change(b.dataset.minus,-1));document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{delete manualCart[b.dataset.remove];declinedGifts.add(b.dataset.remove);render()});if($('#search'))$('#search').oninput=e=>{query=e.target.value;const pos=e.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)};document.querySelectorAll('[data-col]').forEach(b=>b.onchange=()=>{visible=b.checked?[...visible,b.dataset.col]:visible.filter(x=>x!==b.dataset.col);render()});if($('#couponInput'))$('#couponInput').onkeydown=e=>{if(e.key==='Enter')applyCoupon()};bindQuantityInputs();bindInventoryControls();bindCategories();bindRevenue();applyDesign();bindDesign();bindWorkspace();bindEvents();if($('.catalog .tabs'))$('.catalog .tabs').scrollLeft=scroll;if($('.cartitems'))$('.cartitems').scrollTop=bagScroll;}
+ disableInputHistory($('#app'));document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>requestPageChange(b.dataset.page));document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action,b.dataset.id));document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>selectShopCategory(b.dataset.category));document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>change(b.dataset.add,1));document.querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>change(b.dataset.minus,-1));document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{delete manualCart[b.dataset.remove];declinedGifts.add(b.dataset.remove);render()});if($('#search'))$('#search').oninput=e=>{query=e.target.value;const pos=e.target.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)};document.querySelectorAll('[data-col]').forEach(b=>b.onchange=()=>{visible=b.checked?[...visible,b.dataset.col]:visible.filter(x=>x!==b.dataset.col);render()});if($('#couponInput'))$('#couponInput').onkeydown=e=>{if(e.key==='Enter')applyCoupon()};bindQuantityInputs();bindInventoryControls();bindCategories();bindRevenue();applyDesign();bindDesign();bindWorkspace();bindEvents();if($('.catalog .tabs'))$('.catalog .tabs').scrollLeft=scroll;if($('.cartitems'))$('.cartitems').scrollTop=bagScroll;}
 
 function action(a,id){if(a==='editTxNote')editTransactionNote(id);if(a==='zeroInventory')confirmZeroInventory();if(a==='manageProducts')productManager();if(a==='displayToggle')setSelectedDisplay(!selectedDisplayOn());if(a==='inventoryCsv')exportInventoryCsv();if(a==='deleteAllTx')confirmDeleteAllTransactions();if(a==='categories')requestPageChange('categories');if(a==='newPromotion')promotionForm();if(a==='editPromotion')promotionForm(id);if(a==='deletePromotion')confirmDialog(ui('刪除優惠活動？'),ui('不影響已完成的交易紀錄。'),()=>{const next=structuredClone(db);removePromotion(next,id);if(persist(next))render()});if(a==='new')productForm();if(a==='edit')productForm(id);if(a==='toggle'){collapsed=!collapsed;render()}if(a==='demo')demo();if(a==='apply')applyCoupon();if(a==='clearBag')confirmDialog(ui('清空購物袋？'),ui('商品、優惠碼和訂單備註將一起移除。'),()=>{resetCart();render()});if(a==='removeCode'){code='';render()}if(a==='coupons'||a==='newCode')couponForm();if(a==='editCode')couponForm(Number(id));if(a==='deleteCode')deleteCode(Number(id));if(a==='export')exportData();if(a==='import')importData();if(a==='deleteTx')confirmDialog(ui('刪除這筆交易？'),ui('此交易的所有商品數量將返還庫存，交易紀錄將永久刪除。'),()=>{const next=structuredClone(db);next.transactions=next.transactions.filter(t=>t.id!==id);if(persist(next)){render();toast(ui('交易已刪除，庫存已返還'))}});if(a==='checkout'){if(reviewCart)return toast(ui('請先確認變更'));refreshGiftCart();const t=priceCart(db,cart,code,manualCart);if(!t.items.length)return;if(t.items.some(i=>i.qty>availableStock(db,db.products.find(p=>p.id===i.id))))return toast(ui('庫存已變動，請調整數量'));const next=structuredClone(db);next.transactions.push({...t,note:orderNote,id:uid(),number:nextNumber(db),date:new Date().toISOString()});if(!persist(next,'checkout')){const failure=$('#checkoutFailure');if(failure)failure.textContent=ui('結帳未儲存，購物袋已保留。請檢查儲存空間或其他分頁。');return}resetCart();code='';lastSale=next.transactions.at(-1);if(typeof window!=='undefined'&&window.innerWidth<=800)collapsed=true;render()}}
 
@@ -11,9 +11,87 @@ function hasUnsavedPageChanges(){
  if(page==='categories'){captureCategoryDrafts();return categoryDrafts.size>0||categoryCreateDraft!==null}
  return false;
 }
+// render() also runs during typing and checkout. Only animate a completed navigation.
+function workspaceMotionAllowed(){
+ return typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches;
+}
+function animateWorkspaceChange(kind){
+ if(!workspaceMotionAllowed())return;
+ const content=$(page==='shop'?'.catalog > .grid:not(:empty), .catalog > .empty':'.mainbody > .view');
+ const [offset,duration]=kind==='page'?[6,340]:kind==='section'?[3,280]:[0,160];
+ const start={opacity:kind==='category'?0.78:0.65},end={opacity:1};
+ if(offset){
+  start.transform=`translateY(${offset}px)`;
+  end.transform='translateY(0)';
+ }
+ content?.animate?.([start,end],{duration,easing:'cubic-bezier(.3,.12,.25,1)'});
+}
+// The toolbar is rebuilt on render. Capture the live position, even mid-slide.
+function slideShopCategory(from){
+ const tabs=$('.catalog .tabs'),active=tabs?.querySelector('button.active');
+ if(!active)return;
+ const bounds=tabs.getBoundingClientRect();
+ const target=active.getBoundingClientRect();
+ const delta=target.left<bounds.left?target.left-bounds.left-4:
+  target.right>bounds.right?target.right-bounds.right+4:0;
+ if(delta)tabs.scrollLeft+=delta;
+ if(!from||!tabs.animate||getComputedStyle(tabs).position!=='relative')return;
+ const end=active.getBoundingClientRect();
+ const dx=from.left-end.left,dy=from.top-end.top;
+ if(!dx&&!dy)return;
+ // Keep labels stationary and readable on both sides of the moving background.
+ const pill=document.createElement('span'),labels=document.createElement('span');
+ pill.className='category-slide';
+ pill.setAttribute('aria-hidden','true');
+ pill.inert=true;
+ pill.append(labels);
+ for(const button of tabs.querySelectorAll('[data-category]')){
+  const rect=button.getBoundingClientRect();
+  if(rect.right<Math.min(from.left,end.left)||rect.left>Math.max(from.right,end.right))continue;
+  const copy=button.cloneNode(true);
+  copy.removeAttribute('data-category');
+  copy.classList.remove('active');
+  copy.tabIndex=-1;
+  Object.assign(copy.style,{left:rect.left-end.left+'px',top:rect.top-end.top+'px',width:rect.width+'px',height:rect.height+'px'});
+  labels.append(copy);
+ }
+ Object.assign(pill.style,{left:end.left-bounds.left+tabs.scrollLeft-tabs.clientLeft+'px',top:end.top-bounds.top-tabs.clientTop+'px',width:end.width+'px',height:end.height+'px'});
+ tabs.append(pill);
+ const timing={duration:300,easing:'cubic-bezier(.25,.1,.25,1)'};
+ const move=pill.animate([
+  {transform:`translate(${dx}px,${dy}px)`,width:from.width+'px',height:from.height+'px'},
+  {transform:'translate(0,0)',width:end.width+'px',height:end.height+'px'}
+ ],timing);
+ labels.animate([{transform:`translate(${-dx}px,${-dy}px)`},{transform:'translate(0,0)'}],timing);
+ move.onfinish=move.oncancel=()=>pill.remove();
+}
+function selectShopCategory(next){
+ const changed=category!==next;
+ const restoreFocus=typeof document!=='undefined'&&document.activeElement?.matches('[data-category]:focus-visible');
+ const from=changed&&workspaceMotionAllowed()?
+  ($('.catalog .category-slide')||$('.catalog .tabs button.active'))?.getBoundingClientRect():null;
+ category=next;
+ render();
+ window.scrollTo(0,0);
+ if(changed){
+  slideShopCategory(from);
+  animateWorkspaceChange('category');
+ }
+ if(restoreFocus)$('.catalog .tabs button.active')?.focus({preventScroll:true});
+}
 function requestPageChange(target,sub=""){
  if(target===page&&sub===section)return;
- const leave=()=>{categoryDrafts.clear();categoryCreateDraft=null;designDraft=null;if(page==='revenue')costDrafts.clear();section=sub;page=target;if(typeof window!=='undefined')window.scrollTo(0,0);if(target==='shop'&&reviewCart)collapsed=false;render();if(typeof syncOtherTab==='function')syncOtherTab()};
+ const leave=()=>{
+  const previousGroup=groupKey();
+  categoryDrafts.clear();categoryCreateDraft=null;designDraft=null;
+  if(page==='revenue')costDrafts.clear();
+  section=sub;page=target;
+  if(typeof window!=='undefined')window.scrollTo(0,0);
+  if(target==='shop'&&reviewCart)collapsed=false;
+  render();
+  if(typeof syncOtherTab==='function')syncOtherTab();
+  animateWorkspaceChange(previousGroup===groupKey()?'section':'page');
+ };
  if(!hasUnsavedPageChanges()){leave();return}
  openModal(uiTemplate`<h2>尚未儲存的變更</h2><p>離開此頁面前，要儲存目前的修改嗎？</p><p id="leaveSaveError" class="sub" role="status"></p><div class="formactions"><button id="leaveStay">繼續編輯</button><button id="leaveDiscard">不儲存並離開</button><button id="leaveSave" class="primary">儲存並離開</button></div>`);
  $('#leaveStay').onclick=closeModal;
@@ -77,7 +155,7 @@ function bindWorkspace(){
  if(previewMode&&$('.sectionline'))$('.sectionline').lastElementChild.textContent=ui('試用優惠碼 BOOTH10');
  if($('#exitTrial'))$('#exitTrial').onclick=()=>location.replace(location.pathname);
  bindBagTools();
- if($('#clearQuery'))$('#clearQuery').onclick=()=>{query='';category='所有';render();window.scrollTo(0,0)};
+ if($('#clearQuery'))$('#clearQuery').onclick=()=>{query='';selectShopCategory('所有')};
  if($('#lastSale'))$('#lastSale').onclick=()=>{orderSearch='#'+String(lastSale.number).padStart(4,'0');fromDay=toDay='';requestPageChange('history');window.scrollTo(0,0)};
 
  if(page==='history'||page==='revenue')bindPeriod();

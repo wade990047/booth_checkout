@@ -1,5 +1,12 @@
 [
   {
+    "id": "workspace-tab-motion",
+    "status": "published",
+    "date": "2026-12-22",
+    "title": "結帳頁攤棚與分類切換",
+    "description": "現場結帳加上連續攤棚邊，購物袋改用暖土黃色收據底與鋸齒邊。分類底色滑到選取位置後會保持穩定，購物袋與金額保持原位。主頁與子分頁緩和上移淡入，開啟系統減少動態效果時會直接切換。"
+  },
+  {
     "id": "copy-event-catalog",
     "status": "published",
     "date": "2026-12-21",
