@@ -2031,7 +2031,22 @@ Object.assign(uiDictionary,{
  '其他分頁已更新資料，請核對購物袋並重新套用優惠碼。':['Another tab updated data. Check the bag and reapply the coupon.','別タブで更新されました。カートを確認してクーポンを再適用してください。'],
  '請核對商品與應收，再按結帳':['Check items and total, then press checkout again','商品と合計を確認し、再度会計してください'],
  '資料保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份，匯入會取代目前資料。':['Data stays in this browser. Export regularly. Import replaces current data.','データはこのブラウザのみに保存されます。定期的にバックアップしてください。読み込みで上書きされます。'],
- '先建立商品、分類與優惠，再到現場結帳點選商品。確認收款後按結帳，收攤時查看交易與報表並匯出備份。':['Set up products and offers. Select items and check out after payment. Review sales and export a backup at closing.','商品・カテゴリ・割引を設定し、入金後に会計します。終了時に取引を確認し、バックアップを保存してください。']
+ '出攤流程':['Daily checklist','出店の流れ'],'常見問題':['Frequently asked questions','よくある質問'],
+ "開攤前":["Before opening","開店前"],
+ "新增商品並設定分類、價格與庫存。確認優惠條件和裝置時間，再匯出一份備份。":["Add products, assign categories and set prices and stock. Check offer rules and the device clock, then export a backup.","商品を登録し、カテゴリ・価格・在庫を設定します。割引条件と端末の時刻を確認し、バックアップを書き出します。"],
+ "現場收款":["At checkout","会計時"],
+ "點商品加入購物袋，調整數量，核對優惠、贈品與應收金額。收到款項後再按「結帳」，系統就會記錄交易並扣除庫存。":["Select items, adjust quantities and check discounts, gifts and the amount due. After receiving payment, check out to record the sale and deduct stock.","商品を選んで数量を調整し、割引・特典・請求額を確認します。代金を受け取ってから会計を確定すると、取引が記録され在庫が減ります。"],
+ "收攤後":["After closing","閉店後"],
+ "到「交易與報表」核對訂單與營收，清點剩餘庫存，再到「設定」的「資料與備份」匯出當日備份。":["Review orders and revenue, then count remaining stock. Open Data & backup in Settings to export the day’s backup.","取引と売上を照合し、残りの在庫を確認します。設定の「データとバックアップ」で当日のバックアップを書き出します。"],
+ "資料只保存在目前的瀏覽器，不會跨裝置同步。清除網站資料前，請先匯出備份。":["Data stays in this browser and does not sync across devices. Export a backup before clearing site data.","データはこのブラウザにのみ保存され、端末間で同期されません。サイトデータを消す前にバックアップを書き出してください。"],
+ "庫存為 0，為什麼還能再賣一件？":["Why can I sell one more item at zero stock?","在庫が 0 でも販売できるのはなぜ？"],
+ "新商品預設開啟「販售展示品」，一般庫存售完後還能賣 1 件展示品。若要保留展示品，請到「商品清單」取消勾選。":["New products allow one display item to be sold after regular stock runs out. To keep it, turn off display sales in the product list.","新商品は通常在庫がなくなっても展示品を 1 点販売できます。展示品を残す場合は商品一覧で展示品の販売をオフにします。"],
+ "優惠怎麼算？":["How are discounts applied?","割引の計算順は？"],
+ "點購物袋裡的活動名稱可查看還差幾件或多少金額。同一商品只採折抵最多的商品活動，再選一個折抵最多的訂單活動。最後可輸入一組優惠碼，按「套用」。":["Select an offer in the bag to see what is missing. The largest discount per product applies first, then the best order discount. Enter one coupon code and select Apply.","バッグ内の特典名を押すと、あと何点・いくら必要か確認できます。商品ごとに最大の割引を適用し、次に注文全体で最もお得な割引を 1 件適用します。最後にクーポンを 1 つ使えます。"],
+ "如何對帳和計算利潤？":["How do I check sales and profit?","取引と利益の確認方法は？"],
+ "在「逐筆交易」查看明細、補寫備註。刪除交易會返還庫存。在「商品營收」填入每種商品的整批印製總成本並儲存。利潤等於折扣後營收減去總成本。":["Review orders and add notes in Orders. Deleting an order restores stock. In Product revenue, save the total printing cost for each batch. Profit equals revenue after discounts minus total costs.","「取引一覧」で明細を確認し、メモを追加できます。取引を削除すると在庫が戻ります。「商品別売上」で商品ごとの印刷費総額を保存します。利益は割引後の売上から総費用を引いた額です。"],
+ "換裝置時怎麼搬移資料？":["How do I move to another device?","端末を変更するには？"],
+ "先結帳並儲存修改，再從原裝置匯出 JSON 備份。新裝置若已有資料，請先另存一份備份。匯入前核對商品與交易筆數，確認後會取代目前資料並清空購物袋。":["Finish checkout and save edits before exporting a JSON backup. Back up any existing data on the new device separately. Check product and order counts before confirming. Import replaces current data and clears the bag.","会計と変更の保存を済ませ、元の端末で JSON を書き出します。新端末の既存データも別途保存してください。商品数と取引件数を確認して読み込むと、現在のデータが上書きされ、バッグが空になります。"]
 });
 Object.assign(uiDictionary,{'調整庫存':['Adjust stock','在庫調整'],' ＋ 展示 1':[' + 1 display',' ＋ 展示 1'],'請填寫正確庫存':['Check stock','在庫を確認してください']});
 Object.assign(uiDictionary,{'編輯優惠碼':['Edit coupon','クーポン編集'],'刪除優惠碼？':['Delete coupon?','クーポンを削除しますか？'],'請確認優惠碼與折抵數值':['Check code and value','コードと割引額を確認してください']});

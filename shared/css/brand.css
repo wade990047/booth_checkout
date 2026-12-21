@@ -288,3 +288,27 @@
  .checkout .savings summary{font-size:14px}
  .checkout .total strong{max-width:100%;font-size:clamp(20px,6vw,25px)}
 }
+
+.quick-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;align-items:start;line-height:1.75;font-size:15px;overflow-wrap:anywhere}
+.quick-guide .transaction{min-width:0;margin:0;padding:clamp(18px,2vw,32px)}
+.quick-guide h2{margin:0 0 18px;font-size:21px;line-height:1.5}
+.quick-guide ol{display:grid;gap:20px;list-style:none;margin:0;padding:0}
+.quick-guide li{position:relative;padding-inline-start:42px}
+.quick-guide li::before{content:counter(list-item);position:absolute;inset-inline-start:0;top:0;background:var(--green);color:white;border-radius:50%;width:28px;line-height:28px;text-align:center;font-weight:700;font-size:14px}
+.quick-guide strong{font-size:16px}
+.quick-guide p{margin:4px 0 0;text-wrap:pretty}
+.quick-guide .guide-reminder{margin-top:22px;padding:12px 16px;border-inline-start:3px solid var(--green);background:#f1f6f3;color:#24473b;border-radius:0 8px 8px 0}
+.quick-guide details{border-bottom:1px solid var(--line)}
+.quick-guide details:first-of-type{border-top:1px solid var(--line)}
+.quick-guide summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;padding:17px 0;font-weight:600;list-style:none}
+.quick-guide summary::-webkit-details-marker{display:none}
+.quick-guide summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);margin:-4px 5px 0 0}
+.quick-guide details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.quick-guide details p{margin:0 0 16px}
+.quick-guide a{display:inline-block;padding:9px 16px;margin-top:22px;border:1px solid currentColor;border-radius:9px;color:var(--green);text-decoration:none;font-weight:600}
+.quick-guide a:hover,.quick-guide summary:hover{color:#155b47;background:#f1f6f3}
+@media(max-width:540px){
+ .quick-guide{gap:14px}
+ .quick-guide li{padding-inline-start:34px}
+ .quick-guide li::before{width:24px;line-height:24px}
+}

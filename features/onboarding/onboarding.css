@@ -17,3 +17,17 @@
 #firstVisitTour p{font-size:14px;line-height:1.85;margin:0 0 24px;color:#496158;overflow-wrap:anywhere}
 #firstVisitTour .tour-actions{display:flex;justify-content:space-between;gap:12px}
 @media(max-width:500px){#firstVisitTour .tour-card{padding:18px}#firstVisitTour h2{font-size:20px}}
+#starterChoice{width:min(430px,calc(100vw - 32px));padding:24px;border:0;border-radius:18px}
+#starterChoice h2{margin:0;font-size:21px;line-height:1.45}
+#starterChoice p{font-size:15px;line-height:1.75;margin:12px 0 22px;white-space:pre-line;text-wrap:balance}
+#starterChoice [role=alert]:empty{display:none}
+#starterChoice [role=alert]{color:var(--design-dangerText)}
+#starterChoice>div{display:flex;gap:10px;flex-wrap:wrap}
+#starterChoice button{flex:1 0 110px;min-height:46px;padding:10px 6px;font-size:15px}
+
+@media(max-height:820px){
+ #firstVisitTour .tour-card{padding:12px 16px}
+ #firstVisitTour .tour-progress{margin:5px 0 8px}
+ #firstVisitTour h2{margin:3px 0 6px;font-size:19px}
+ #firstVisitTour p{line-height:1.6;margin-bottom:12px}
+}

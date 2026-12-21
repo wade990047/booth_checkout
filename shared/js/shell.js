@@ -50,7 +50,22 @@ function sectionTabs(){
 }
 function settingsScreen(){
  if(section==='backup')return uiTemplate`<section class="view"><article class="transaction"><h2>資料與備份</h2><p>${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>${previewMode?ui('<p>試用資料僅暫存於此頁，離開試用即清除。匯出僅包含範例資料。</p>'):ui('<p>資料保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份，匯入會取代目前資料。</p>')}<div class="actions"><button class="primary" data-action="export">匯出備份</button><button data-action="import">匯入備份</button></div></article></section>`;
- if(section==='help')return uiTemplate`<section class="view"><article class="transaction"><h2>使用說明</h2><p>先建立商品、分類與優惠，再到現場結帳點選商品。確認收款後按結帳，收攤時查看交易與報表並匯出備份。</p><a href="https://github.com/wade990047/booth_checkout#readme" target="_blank" rel="noopener">完整使用說明</a></article></section>`;
+ if(section==='help')return uiTemplate`<section class="view quick-guide">
+  <article class="transaction"><h2>出攤流程</h2>
+  <ol>
+  <li><strong>開攤前</strong><p>新增商品並設定分類、價格與庫存。確認優惠條件和裝置時間，再匯出一份備份。</p></li>
+  <li><strong>現場收款</strong><p>點商品加入購物袋，調整數量，核對優惠、贈品與應收金額。收到款項後再按「結帳」，系統就會記錄交易並扣除庫存。</p></li>
+  <li><strong>收攤後</strong><p>到「交易與報表」核對訂單與營收，清點剩餘庫存，再到「設定」的「資料與備份」匯出當日備份。</p></li>
+  </ol>
+  <p class="guide-reminder">資料只保存在目前的瀏覽器，不會跨裝置同步。清除網站資料前，請先匯出備份。</p>
+  </article>
+  <article class="transaction"><h2>常見問題</h2>
+  <details><summary>庫存為 0，為什麼還能再賣一件？</summary><p>新商品預設開啟「販售展示品」，一般庫存售完後還能賣 1 件展示品。若要保留展示品，請到「商品清單」取消勾選。</p></details>
+  <details><summary>優惠怎麼算？</summary><p>點購物袋裡的活動名稱可查看還差幾件或多少金額。同一商品只採折抵最多的商品活動，再選一個折抵最多的訂單活動。最後可輸入一組優惠碼，按「套用」。</p></details>
+  <details><summary>如何對帳和計算利潤？</summary><p>在「逐筆交易」查看明細、補寫備註。刪除交易會返還庫存。在「商品營收」填入每種商品的整批印製總成本並儲存。利潤等於折扣後營收減去總成本。</p></details>
+  <details><summary>換裝置時怎麼搬移資料？</summary><p>先結帳並儲存修改，再從原裝置匯出 JSON 備份。新裝置若已有資料，請先另存一份備份。匯入前核對商品與交易筆數，確認後會取代目前資料並清空購物袋。</p></details>
+  <a href="https://github.com/wade990047/booth_checkout#readme" target="_blank" rel="noopener">完整使用說明</a>
+  </article></section>`;
  return designHTML();
 }
 function bindWorkspace(){
