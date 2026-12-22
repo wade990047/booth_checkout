@@ -12,6 +12,7 @@ document.addEventListener('focus',e=>{if(e.target.matches?.('input,textarea'))di
 const allowedPages=['shop','inventory','categories','history','revenue','promotions','events','design'];
 const initialPage=document.body.dataset.initialPage;
 page=allowedPages.includes(initialPage)?initialPage:'shop';
+if(page==='history')section='overview';
 function syncOtherTab(){
  if(previewMode||bookReadFailed||document.getElementById('firstVisitTour')||document.getElementById('starterChoice'))return;
  try{

@@ -148,6 +148,7 @@ function startFirstVisitTour(){
   dialog.querySelector('.tour-progress').innerHTML=steps.map((_,i)=>`<span class="${i<=step?'filled':''}"></span>`).join('');
   dialog.querySelector('[data-tour="back"]').disabled=step===0;
   dialog.querySelector('[data-tour="next"]').textContent=step===steps.length-1?labels.done:labels.next;
+  slidePanel(dialog.querySelector('.tour-copy'),'X',10);
   card.scrollTop=0;
   target()?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});position();
  }

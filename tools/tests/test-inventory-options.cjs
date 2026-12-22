@@ -16,7 +16,13 @@ const gift={...p,id:'g',sku:'02',initial:0,sellDisplay:false};d.products.push(gi
 assert.equal(L.resolveGiftCart(d,{p:1}).cart.g,undefined);assert.equal(L.resolveGiftCart(d,{p:1}).messages.length,1);gift.sellDisplay=true;assert.equal(L.resolveGiftCart(d,{p:1}).cart.g,1);
 // Verify stock toggles trim an existing cart and do not alter transaction history.
 const ui=s=>s;const input={dataset:{display:'p'},checked:false},ctx={...L,ui,db:d,manualCart:{p:3},$:()=>null,document:{querySelectorAll:selector=>selector==='[data-display]'?[input]:[]},structuredClone,render:()=>{},toast:()=>{}};
-ctx.persist=next=>{ctx.db=next;return true};vm.createContext(ctx);vm.runInContext(fs.readFileSync('pages/inventory/inventory.js','utf8'),ctx);ctx.bindInventoryControls();input.onchange();assert.equal(ctx.db.products[0].sellDisplay,false);assert.equal(ctx.manualCart.p,2);
+const rowTotal={},allTotal={};
+input.closest=()=>({querySelectorAll:()=>[],querySelector:()=>rowTotal});
+ctx.$=selector=>selector==='#availableTotal'?allTotal:null;
+ctx.reviewCart=false;
+ctx.refreshGiftCart=()=>{};
+ctx.render=()=>assert.fail('A switch must preserve the table and focus');
+ctx.persist=next=>{ctx.db=next;return true};vm.createContext(ctx);vm.runInContext(fs.readFileSync('pages/inventory/inventory.js','utf8'),ctx);ctx.bindInventoryControls();input.onchange();assert.equal(ctx.db.products[0].sellDisplay,false);assert.equal(ctx.manualCart.p,2);assert.equal(rowTotal.textContent,2);assert.equal(allTotal.textContent,3);
 ctx.persist=()=>false;input.checked=true;ctx.bindInventoryControls();input.onchange();assert.equal(input.checked,false,'restore toggle after storage failure');
 // Import accepts the optional boolean, rejects malformed values, and preserves old backups.
 const backupCtx={...L,categorySku:()=>'',...ctx};vm.createContext(backupCtx);vm.runInContext(fs.readFileSync('features/backup/backup.js','utf8'),backupCtx);d.promotions=[];assert.equal(backupCtx.validateData(d),true);p.sellDisplay='false';assert.equal(backupCtx.validateData(d),false);delete p.sellDisplay;assert.equal(backupCtx.validateData(d),true);

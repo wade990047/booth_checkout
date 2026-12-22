@@ -2015,7 +2015,7 @@ function currentLocale(){return {'zh-Hant':'zh-TW',en:'en-US',ja:'ja-JP'}[curren
 Object.assign(uiDictionary,{
  '儲存全部變更':['Save all changes','変更をすべて保存'],
  '現場結帳':['Checkout','会計'],'商品與庫存':['Products & stock','商品・在庫'],'優惠管理':['Discounts','割引管理'],'交易與報表':['Sales & reports','取引・集計'],
- '商品清單':['Products','商品一覧'],'逐筆交易':['Orders','取引一覧'],'商品營收':['Product sales','商品別売上'],'自動優惠':['Automatic discounts','自動割引'],
+ '商品清單':['Products','商品一覧'],'交易概覽':['Overview','取引概要'],'商品營收':['Product sales','商品別売上'],'自動優惠':['Automatic discounts','自動割引'],
  '介面與語言':['Appearance & language','表示と言語'],'資料與備份':['Data & backup','データとバックアップ'],'使用說明':['Help','使い方'],'完整使用說明':['User guide','利用ガイド'],
  '試用中 · 結束試用':['Exit demo','デモを終了'],'試用資料僅暫存於此頁':['Temporary demo data','一時的なデモデータ'],'試用優惠碼 BOOTH10':['Demo code BOOTH10','デモコード BOOTH10'],
  '試用不會改動原有資料，重新整理即可退出。':['The demo leaves your data unchanged. Reload to exit.','デモは元データに影響しません。再読み込みで終了します。'],
@@ -2044,7 +2044,7 @@ Object.assign(uiDictionary,{
  "優惠怎麼算？":["How are discounts applied?","割引の計算順は？"],
  "點購物袋裡的活動名稱可查看還差幾件或多少金額。同一商品只採折抵最多的商品活動，再選一個折抵最多的訂單活動。最後可輸入一組優惠碼，按「套用」。":["Select an offer in the bag to see what is missing. The largest discount per product applies first, then the best order discount. Enter one coupon code and select Apply.","バッグ内の特典名を押すと、あと何点・いくら必要か確認できます。商品ごとに最大の割引を適用し、次に注文全体で最もお得な割引を 1 件適用します。最後にクーポンを 1 つ使えます。"],
  "如何對帳和計算利潤？":["How do I check sales and profit?","取引と利益の確認方法は？"],
- "在「逐筆交易」查看明細、補寫備註。刪除交易會返還庫存。在「商品營收」填入每種商品的整批印製總成本並儲存。利潤等於折扣後營收減去總成本。":["Review orders and add notes in Orders. Deleting an order restores stock. In Product revenue, save the total printing cost for each batch. Profit equals revenue after discounts minus total costs.","「取引一覧」で明細を確認し、メモを追加できます。取引を削除すると在庫が戻ります。「商品別売上」で商品ごとの印刷費総額を保存します。利益は割引後の売上から総費用を引いた額です。"],
+ "在「交易紀錄」查看明細、補寫備註。刪除交易會返還庫存。在「商品營收」填入每種商品的整批印製總成本並儲存。利潤等於折扣後營收減去總成本。":["Review orders and add notes in Transactions. Deleting an order restores stock. In Product revenue, save the total printing cost for each batch. Profit equals revenue after discounts minus total costs.","「取引履歴」で明細を確認し、メモを追加できます。取引を削除すると在庫が戻ります。「商品別売上」で商品ごとの印刷費総額を保存します。利益は割引後の売上から総費用を引いた額です。"],
  "換裝置時怎麼搬移資料？":["How do I move to another device?","端末を変更するには？"],
  "先結帳並儲存修改，再從原裝置匯出 JSON 備份。新裝置若已有資料，請先另存一份備份。匯入前核對商品與交易筆數，確認後會取代全部活動並清空購物袋。":["Finish checkout and save edits before exporting a JSON backup. Back up any existing data on the new device separately. Check product and order counts before confirming. Import replaces current data and clears the bag.","会計と変更の保存を済ませ、元の端末で JSON を書き出します。新端末の既存データも別途保存してください。商品数と取引件数を確認して読み込むと、全イベントが上書きされ、バッグが空になります。"]
 });
@@ -2248,6 +2248,19 @@ Object.assign(uiDictionary, {
   "Backups include all events. Import replaces all events. Back up first.",
   "バックアップには全イベントが含まれます。読み込みですべて置き換わるため、先に保存してください。"
  ]
+});
+Object.assign(uiDictionary,{
+ '搜尋商品名稱、編號':['Search by name or ID','商品名・番号で検索'],
+ '商品銷量':['Product sales volume','商品別販売数'],
+ '自選商品':['Selected items','選択商品'],
+ '選擇商品比較':['Compare products','商品を選んで比較'],
+ '清除選取':['Clear selection','選択解除'],
+ '圖表類型':['Chart type','グラフの種類'],
+ '長條圖':['Bar chart','棒グラフ'],
+ '圓環圖':['Donut chart','ドーナツグラフ'],
+ '所選期間沒有銷量':['No units sold in this period','選択期間の販売数はゼロです'],
+ '各商品銷量與佔比':['Units sold and share by product','商品別販売数と割合'],
+ '含贈品，佔比依目前顯示的商品計算。':['Includes gifts. Shares are based on the products shown.','特典を含みます。表示中の商品の合計に対する割合です。']
 });
 const uiPattern=new RegExp(Object.keys(uiDictionary).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'g');
 function ui(text,language=currentLanguage()){

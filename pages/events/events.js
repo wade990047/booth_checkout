@@ -138,10 +138,16 @@ function drawEventChart(parts){
   return `<tr><td><label><input type="checkbox" data-part="${i}" ${checked?'checked':''}><i style="background:${color}"></i>${esc(p.name||ui('未分類'))}</label></td><td>${p.qty}</td><td>${money(p.revenue)}</td><td>${checked?share.toFixed(1)+'%':'—'}</td></tr>`
  }).join('');
  const chart=$('#eventChart');
- chart.innerHTML=uiTemplate`<div class="event-ring" style="background:${total?'conic-gradient('+segments.join(',')+')':'var(--line)'}"><div aria-live="polite"><span>${ui(eventMetric==='qty'?'售出數量':'商品營收')}</span><strong>${eventMetric==='qty'?total:money(total)}</strong></div></div>
+ chart.innerHTML=uiTemplate`<div class="event-ring ${total?'has-sales':'empty-ring'}" style="--sales-slices:${total?'conic-gradient('+segments.join(',')+')':'var(--line)'}"><div aria-live="polite"><span>${ui(eventMetric==='qty'?'售出數量':'商品營收')}</span><strong ${eventMetric==='qty'?'data-sales-count aria-hidden="true"':''}>${eventMetric==='qty'?total:money(total)}</strong></div></div>
  <div><div class="row"><strong>已選營收　${money(sum('revenue'))}</strong><button id="allParts">${ui(selected.length===parts.length?'取消全選':'全選')}</button></div>
  <table><thead><tr><th>商品分類</th><th>售出</th><th>營收</th><th>佔比</th></tr></thead><tbody>${rows}</tbody></table>
  ${parts.length?'':ui('<p>新增商品後即可查看分類統計。</p>')}</div>`;
+ if(eventMetric==='qty'&&total){
+  const ring=chart.querySelector('.event-ring');
+  ring.querySelector('div').setAttribute('role','status');
+  ring.querySelector('div').setAttribute('aria-label',ui('售出數量')+' '+total);
+  countRingSales(ring,total);
+ }
  $('#allParts').disabled=!parts.length;
  $('#allParts').onclick=()=>{eventFilter=selected.length===parts.length?new Set():null;drawEventChart(parts);$('#allParts').focus({preventScroll:true})};
  chart.querySelectorAll('[data-part]').forEach(box=>box.onchange=()=>{
@@ -161,7 +167,7 @@ function bindEvents(){
  document.querySelectorAll('[data-event-id]').forEach(b=>b.onclick=()=>{
   const active=b.dataset.eventId;
   if(active===eventBook.active||blocked())return;
-  if(saveBook({...eventBook,active})){resetEventView();render();toast(ui('已切換活動')+' · '+eventName(selectedEvent(eventBook)))}
+  if(saveBook({...eventBook,active})){resetEventView();render();slidePanel($('.event-report'));toast(ui('已切換活動')+' · '+eventName(selectedEvent(eventBook)))}
  });
  const {parts}=eventSummary(db);
  $('#eventMetric').value=eventMetric;

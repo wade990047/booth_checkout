@@ -32,24 +32,166 @@ function periodOrders(){
   return (!fromDay||day>=fromDay)&&(!toDay||day<=toDay);
  });
 }
-function periodHTML(){
+function periodHTML(showSearch=true){
  return uiTemplate`<div class="filters">
  <button id="periodAll" aria-pressed="${!fromDay&&!toDay}">全部期間</button>
- <button id="periodToday">今天</button>
+ <button id="periodToday" aria-pressed="${!!fromDay&&fromDay===toDay&&fromDay===localDay(new Date())}">今天</button>
  <label>從 <input type="date" id="fromDay" value="${fromDay}"></label>
  <label>至 <input type="date" id="toDay" value="${toDay}"></label>
- ${typeof page!=='undefined'&&page==='history'?uiTemplate`<input type="search" id="orderSearch" aria-label="搜尋訂單" placeholder="單號、商品、編號或備註" value="${esc(orderSearch)}">`:''}</div>`;
+ ${showSearch&&typeof page!=='undefined'&&page==='history'?uiTemplate`<input type="search" id="orderSearch" aria-label="搜尋訂單" placeholder="單號、商品、編號或備註" value="${esc(orderSearch)}">`:''}</div>`;
 }
 function bindPeriod(){
- $('#periodAll').onclick=()=>{fromDay=toDay='';render()};
- $('#periodToday').onclick=()=>{fromDay=toDay=localDay(new Date());render()};
+ function changePeriod(){
+  const from=selectionOrigin('.filters button[aria-pressed=true]');
+  render();slideSelection(from);
+  slidePanel($('.sales-plot, .view .stats'));
+ }
+ $('#periodAll').onclick=()=>{fromDay=toDay='';changePeriod()};
+ $('#periodToday').onclick=()=>{fromDay=toDay=localDay(new Date());changePeriod()};
  $('#fromDay').onchange=$('#toDay').onchange=()=>{
   fromDay=$('#fromDay').value;toDay=$('#toDay').value;
   if(fromDay&&toDay&&fromDay>toDay)[fromDay,toDay]=[toDay,fromDay];
-  render();
+  changePeriod();
  };
  if($('#orderSearch'))$('#orderSearch').oninput=e=>{
   orderSearch=e.target.value;const pos=e.target.selectionStart;render();
   $('#orderSearch').focus();$('#orderSearch').setSelectionRange(pos,pos);
+ };
+}
+
+
+// Report quantities follow transaction history, including automatic gifts.
+const salesView={event:null,category:'',ids:new Set(),chart:'ring'};
+function salesRows(data,orders,category,ids){
+ const counts=new Map();
+ for(const order of orders)for(const item of order.items){
+  counts.set(item.id,(counts.get(item.id)||0)+item.qty);
+ }
+ return sortProductItems(data.products.filter(p=>ids.size?ids.has(p.id):!category||inCategory(p,category)))
+  .map(p=>({id:p.id,sku:p.sku,name:p.name,qty:counts.get(p.id)||0}))
+  .sort((a,b)=>b.qty-a.qty);
+}
+function salesOverviewHTML(){
+ const view=salesView;
+ if(view.event!==eventBook.active){
+  view.event=eventBook.active;view.chart='ring';view.ids.clear();view.category='';
+ }
+ const ids=new Set(db.products.map(p=>p.id));
+ for(const id of view.ids)if(!ids.has(id))view.ids.delete(id);
+ if(!db.categories.includes(view.category))view.category='';
+ const rows=salesRows(db,periodOrders(),view.category,view.ids);
+ const total=rows.reduce((sum,p)=>sum+p.qty,0);
+ const ring=view.chart==='ring';
+ const palette=['#246653','#d19234','#527cac','#b2584c','#8772aa','#499a94','#986439','#bb658c'];
+ const color=i=>palette[i]||`hsl(${(i*137.508)%360} 44% 43%)`;
+ let sum=0;
+ const stops=rows.filter(p=>p.qty).map((p,i)=>{
+  const start=sum;sum+=p.qty;
+  return `${color(i)} ${100*start/total}% ${100*sum/total}%`;
+ });
+ const quantity=ui('售出件數');
+ const chart=rows.map((p,i)=>{
+  const ratio=total?p.qty/total:0;
+  const share=ratio&&ratio<.001?'&lt;0.1%':(100*ratio).toLocaleString(undefined,{maximumFractionDigits:1})+'%';
+  return `<li class="sales-row">
+   <div class="sales-name">${ring?`<span class="sales-dot" style="background:${color(i)}"></span>`:''}<span><small>${esc(p.sku)}</small>${esc(p.name)}</span></div>
+   ${ring?'':`<div aria-hidden="true" class="sales-track"><div style="width:${total?100*p.qty/rows[0].qty:0}%"></div></div>`}
+   <strong>${p.qty.toLocaleString()}</strong><span class="sales-share">${share}</span>
+  </li>`;
+ }).join('');
+ return uiTemplate`<section class="view sales-overview">
+  ${periodHTML(false)}
+  <article class="sales-card">
+   <div class="sales-controls">
+    <label>商品分類<select id="salesCategory">
+     ${view.ids.size?ui('<option value="" disabled selected>自選商品</option>'):''}
+     <option value="">所有分類</option>
+     ${db.categories.map(c=>`<option value="${esc(c)}" ${!view.ids.size&&view.category===c?'selected':''}>${esc(c)}</option>`).join('')}
+    </select></label>
+    <button id="salesPick" ${db.products.length?'':'disabled'}>選擇商品比較${view.ids.size?' ('+view.ids.size+')':''}</button>
+    ${view.ids.size?ui('<button id="salesClear">清除選取</button>'):''}
+   </div>
+   <div class="sales-heading">
+    <div aria-live="polite"><h2>商品銷量</h2><span>${quantity} <b id="salesTotal">${total.toLocaleString()}</b></span></div>
+    <div class="sales-types" role="group" aria-label="圖表類型">
+     <button data-chart="bar" aria-pressed="${!ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16V9m6 7V3m6 13v-5"/></svg>長條圖</button>
+     <button data-chart="ring" aria-pressed="${ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3v7l6 3"/></svg>圓環圖</button>
+    </div>
+   </div>
+   ${!rows.length?ui('<p class="sales-empty">沒有符合的商品</p>'):!total?ui('<p class="sales-empty">所選期間沒有銷量</p>'):''}
+   <div class="sales-plot ${ring&&total?'with-ring':''}">
+    ${ring&&total?`<div class="sales-ring" data-total="${total}" aria-hidden="true" style="--sales-slices:conic-gradient(${stops.join(',')})"><div><b data-sales-count>${total.toLocaleString()}</b>${quantity}</div></div>`:''}
+    <ol aria-label="各商品銷量與佔比">${chart}</ol>
+   </div>
+   <p class="sales-note">含贈品，佔比依目前顯示的商品計算。</p>
+  </article>
+ </section>`;
+}
+// The visible counter follows the same eased timeline as the ring.
+// The accessible total stays final, so screen readers don't announce every frame.
+function countRingSales(ring,total){
+ if(!ring||total<=1||!workspaceMotionAllowed())return;
+ const sweep=ring.getAnimations?.({subtree:true}).find(animation=>animation.animationName==='sales-sweep');
+ if(!sweep)return;
+ const number=ring.querySelector('[data-sales-count]');
+ const format=new Intl.NumberFormat(currentLocale());
+ // Limit jumps on slow frames, while keeping large totals bounded.
+ const step=Math.ceil(total/36);
+ let last=1;
+ number.textContent='1';
+ function tick(){
+  if(!ring.isConnected)return;
+  const progress=sweep.effect.getComputedTiming().progress;
+  if(sweep.playState==='idle'||!workspaceMotionAllowed()){
+   number.textContent=format.format(total);
+   return;
+  }
+  const target=1+Math.floor((progress??1)*(total-1));
+  const next=Math.min(last+step,target);
+  if(next!==last){last=next;number.textContent=format.format(next)}
+  if(last<total)requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function bindSalesOverview(){
+ const ring=$('.sales-ring');
+ if(ring)countRingSales(ring,Number(ring.dataset.total));
+ const view=salesView;
+ function update(selector,from){
+  const y=window.scrollY;
+  render();window.scrollTo(0,y);
+  slidePanel($('.sales-plot'),'X',10*slideSelection(from));
+  $(selector)?.focus({preventScroll:true});
+ }
+ $('#salesCategory').onchange=e=>{
+  view.category=e.target.value;view.ids.clear();update('#salesCategory');
+ };
+ document.querySelectorAll('[data-chart]').forEach(button=>button.onclick=()=>{
+  if(view.chart===button.dataset.chart)return;
+  const from=selectionOrigin('[data-chart][aria-pressed=true]');
+  view.chart=button.dataset.chart;update('[data-chart="'+view.chart+'"]',from);
+ });
+ if($('#salesClear'))$('#salesClear').onclick=()=>{view.ids.clear();update('#salesPick')};
+ $('#salesPick').onclick=()=>{
+  const selected=new Set(view.ids);
+  const products=sortProductItems(db.products);
+  openModal(uiTemplate`<h2>選擇商品比較</h2>
+   <input type="search" id="salesSearch" placeholder="搜尋商品名稱、編號" aria-label="搜尋商品名稱、編號">
+   <div id="salesChoices"></div>
+   <div class="formactions"><button id="salesCancel">取消</button><button id="salesApply" class="primary">套用</button></div>`);
+  const apply=$('#salesApply');
+  function refresh(){
+   apply.disabled=!selected.size;apply.textContent=ui('套用')+' ('+selected.size+')';
+  }
+  function search(){
+   const term=$('#salesSearch').value.trim().toLowerCase();
+   const matches=products.filter(p=>(p.sku+' '+p.name).toLowerCase().includes(term));
+   $('#salesChoices').innerHTML=matches.map(p=>`<label><input type="checkbox" value="${esc(p.id)}" ${selected.has(p.id)?'checked':''}><span>${esc(p.sku)}　${esc(p.name)}</span></label>`).join('')||ui('沒有符合的商品');
+  }
+  $('#salesSearch').oninput=search;
+  $('#salesChoices').onchange=({target})=>{if(target.checked)selected.add(target.value);else selected.delete(target.value);refresh()};
+  $('#salesCancel').onclick=closeModal;
+  apply.onclick=()=>{view.ids=selected;closeModal();update('#salesPick')};
+  search();refresh();
  };
 }
