@@ -23,7 +23,61 @@ function promotionDescription(r,progress=false){
  return lines.map(x=>'<div>'+x+'</div>').join('');
 }
 function promotionHints(t){return allPromotions(db).filter(r=>promotionState(db,cart,r,t.items,manualCart).relevant).map(r=>{const s=promotionState(db,cart,r,t.items,manualCart),used=t.offers.find(o=>o.id===r.id);return `<details class="offer-detail ${used?'applied':'pending'}"><summary><span>✦ ${esc(r.name)}</span><small>${used?ui('已套用 −')+money(used.saving):s.eligible?(s.saving>0?ui('已達標，採較優惠活動'):ui('已達標，無可折抵金額')):ui('尚未達標')}</small></summary><div class="offer-description">${promotionDescription(r,true)}</div></details>`}).join('')}
-function promotionsHTML(codes=false){if(codes)return uiTemplate`<section class="view"><p class="sub">每筆使用一組，於商品與訂單優惠後折抵。</p>${db.coupons.map((c,index)=>uiTemplate`<article class="transaction row"><strong>${esc(c.code)}</strong><span>${c.type==='percent'?ui('折抵 ')+c.value+'%':ui('折抵 ')+money(c.value)}</span><div class="actions"><button data-action="editCode" data-id="${index}">編輯</button><button class="danger" data-action="deleteCode" data-id="${index}">刪除</button></div></article>`).join('')||ui('<p class="sub">尚無優惠碼</p>')}</section>`;return uiTemplate`<section class="view"><p class="sub">同商品活動擇總折抵最多的一項，再套用訂單優惠與優惠碼。第 n 件每滿一組折扣一次；套組逐件檢查條件；滿額贈按金額倍數免費贈送。</p>${allPromotions(db).map(r=>uiTemplate`<article class="transaction"><div class="row"><strong>${esc(r.name)} <small class="sub">${ui(promotionLabels[r.type])}</small></strong><div class="actions"><button data-action="editPromotion" data-id="${esc(r.id)}">編輯活動</button><button class="danger" data-action="deletePromotion" data-id="${esc(r.id)}">刪除</button></div></div><div class="details">${promotionDescription(r)}</div></article>`).join('')||ui('<div class="empty">新增第一個優惠活動，讓組合優惠更好管理。</div>')}</section>`}
+function ticketValue(r){
+ if(isOrderRule(r))return '−'+money(r.amount);
+ if(r.type==='category')return ui('免費贈品');
+ if(r.type==='nth_percent')return '−'+Number(((10-r.rate)*10).toFixed(2))+'%';
+ return money(r.offer);
+}
+function ticketHTML(title,kind,value,actions,details,tone){
+ return `<article class="offer-ticket ${tone}">
+  <div class="ticket-body"><small>${kind}</small><h3>${esc(title)}</h3>${details}</div>
+  <div class="ticket-stub"><strong>${value}</strong><div class="actions">${actions}</div></div>
+ </article>`;
+}
+function promotionsHTML(codes=false){
+ const cards=codes?db.coupons.map((c,index)=>ticketHTML(c.code,ui('優惠碼'),
+  c.type==='percent'?'−'+c.value+'%':'−'+money(c.value),
+  uiTemplate`<button data-action="editCode" data-id="${index}">編輯</button><button class="danger" data-action="deleteCode" data-id="${index}">刪除</button>`,'','code-ticket')):
+ allPromotions(db).map(r=>ticketHTML(r.name,ui(promotionLabels[r.type]),ticketValue(r),
+  uiTemplate`<button data-action="editPromotion" data-id="${esc(r.id)}">編輯活動</button><button class="danger" data-action="deletePromotion" data-id="${esc(r.id)}">刪除</button>`,
+  `<div class="details">${promotionDescription(r)}</div>`,isOrderRule(r)?'order-ticket':r.type==='category'?'gift-ticket':isNthRule(r)?'nth-ticket':'bundle-ticket'));
+ const rules=codes?'每筆使用一組，於商品與訂單優惠後折抵。':'同商品活動擇總折抵最多的一項，再套用訂單優惠與優惠碼。第 n 件每滿一組折扣一次；套組逐件檢查條件；滿額贈按金額倍數免費贈送。';
+ return uiTemplate`<section class="view offer-list">
+  <div class="ticket-intro"><p>${ui(rules)}</p><button class="primary" id="testOffers" ${db.products.length?'':'disabled'}>優惠試算</button></div>
+  ${cards.join('')||`<div class="empty">${ui(codes?'尚無優惠碼':'新增第一個優惠活動，讓組合優惠更好管理。')}</div>`}
+ </section>`;
+}
+// Simulations use an independent requested cart. No write, checkout or stock change.
+function simulateOffers(data,manual,coupon){
+ const gifts=resolveGiftCart(data,manual);
+ return {quote:priceCart(data,gifts.cart,coupon,manual),gifts};
+}
+function offerSimulator(){
+ const products=sortProductItems(db.products);
+ openModal(uiTemplate`<div id="offerTest"><h2>優惠試算</h2><p>只試算已儲存的優惠，不會扣庫存或修改購物袋。</p>
+ <div class="test-items">${products.map((p,i)=>uiTemplate`<label><span>${esc(p.sku)} · ${esc(p.name)}<small>${money(p.price)}　合計可售 ${availableStock(db,p)}</small></span>
+ <input type="number" inputmode="numeric" data-line="${i}" min="0" max="${availableStock(db,p)}" value="0" ${availableStock(db,p)?'':'disabled'}></label>`).join('')}</div>
+ <label>優惠碼<select id="testCoupon"><option value="">不使用優惠碼</option>${db.coupons.map(c=>`<option>${esc(c.code)}</option>`).join('')}</select></label>
+ <output aria-live="polite"></output><div class="formactions"><button id="endTest">關閉</button></div></div>`);
+ const root=$('#offerTest'),result=root.querySelector('output');
+ function update(){
+  const manual={};
+  for(const el of root.querySelectorAll('input')){
+   if(!el.validity.valid){result.textContent=ui('請輸入可售範圍內的整數');return}
+   if(+el.value>0)manual[products[el.dataset.line].id]=+el.value;
+  }
+  const {quote:q,gifts}=simulateOffers(db,manual,$('#testCoupon').value);
+  result.innerHTML=uiTemplate`<p>商品小計 ${money(q.original)}</p>
+   ${q.offers.map(o=>`<div>${esc(o.name)}　−${money(o.saving)}</div>`).join('')}
+   ${q.coupon?`<div>${esc(q.coupon.code)}　−${money(q.discount)}</div>`:''}
+   ${products.filter(p=>gifts.auto[p.id]).map(p=>uiTemplate`<div>免費贈品 · ${esc(p.name)} × ${gifts.auto[p.id]}</div>`).join('')}
+   ${gifts.messages.map(m=>`<p>${esc(giftMessageText(m))}</p>`).join('')}
+   <strong>應收金額 ${money(q.total)}</strong>`;
+ }
+ root.oninput=update;$('#endTest').onclick=closeModal;update();
+}
+
 function promotionForm(id){
  if(!db.products.length)return toast(ui('請先新增商品'));
  const old=allPromotions(db).find(r=>r.id===id),r={productId:sortProductItems(db.products)[0].id,name:'',type:'bundle',offer:0,minQty:1,discountLimit:null,requires:[],category:db.categories[0]||'',threshold:500,amount:50,scope:'products',productIds:[],nth:2,rate:6,...old};

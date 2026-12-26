@@ -51,3 +51,108 @@
 @media(max-width:800px){
  .checkout{--receipt-depth:6px}
 }
+
+/* Notebook tab shares the image edge. Keep the picture and quantity row in place. */
+.catalog .product{
+ --card-pad:13px;
+ --index-light:color-mix(in srgb,var(--design-accent) 13%,#f7fff6);
+ --index-dark:color-mix(in srgb,var(--design-accent) 33%,#193f33);
+ background:color-mix(in srgb,var(--design-surface) 94%,#ffe4a0);
+ min-width:0
+}
+.catalog .product .pcontent{padding:var(--card-pad)}
+.catalog .product .sku-index{
+ position:relative;display:flex;pointer-events:none;
+ margin:calc(-6px - var(--card-pad)) calc(-1 * var(--card-pad)) 7px;
+}
+.catalog .product .sku{
+ position:relative;max-width:calc(100% - 20px);min-width:50px;
+ padding:2px 8px 2px var(--card-pad);font-weight:700;line-height:18px;
+ color:#203e33;background-color:var(--index-light);overflow-wrap:anywhere;
+}
+.catalog .product .sku::after{
+ content:"";position:absolute;background-color:inherit;bottom:0;
+ left:calc(100% - 1px);width:21px;height:100%;
+ clip-path:polygon(0 0,12% 0,24% 4%,34% 11%,44% 23%,65% 69%,75% 79%,86% 85%,100% 87%,100% 100%,0 100%)
+}
+.catalog .product .sku-index::after{
+ content:"";flex:1;align-self:flex-end;height:3px;background-color:var(--index-light)
+}
+.catalog .product:not([data-qty="0"]) .sku-index::after,
+.catalog .product:not([data-qty="0"]) .sku{color:white;background-color:var(--index-dark)}
+.catalog .product h3{font-weight:600}
+.catalog .product .stock,.catalog .product .promo{
+ color:color-mix(in srgb,var(--design-muted) 35%,var(--design-text))
+}
+.catalog .product .promo:not(:empty){
+ font-size:12px;color:color-mix(in srgb,var(--design-text) 80%,var(--design-accent))
+}
+/* The cord, eyelet and label rotate together. Never clip the amount. */
+.catalog .product .price{
+ display:block;position:relative;max-width:100%;padding-left:23px;
+ color:#412e15;line-height:1.25;white-space:normal;font-variant-numeric:tabular-nums;
+ transform-origin:34px center;pointer-events:none
+}
+.catalog .product .price::after{
+ content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+ width:40px;height:24px;background:url("twine.svg") center/contain no-repeat
+}
+.catalog .product .price > span{
+ display:block;overflow-wrap:anywhere;padding:2px 9px 2px 21px;
+ background:linear-gradient(110deg,#f9df99,#f4cb70);
+ border-radius:0 5px 5px 0;clip-path:polygon(0 50%,11px 0,100% 0,100% 100%,11px 100%);
+ box-shadow:inset 0 0 0 1px #c18c385c
+}
+.catalog .product .long-price{font-size:15px}
+.catalog .product.out .price{filter:grayscale(.8)}
+.catalog .product .selected .qty{
+ gap:0;border-radius:10px;background:var(--design-secondary);
+ box-shadow:inset 0 0 0 1px var(--line)
+}
+.catalog .product .qty .quantity-input{
+ max-width:none;background:transparent;border:0;border-radius:0;
+ color:var(--design-secondaryText);font-weight:700
+}
+.catalog .product .qty button{
+ background:color-mix(in srgb,var(--design-secondary) 92%,var(--design-accent));border-radius:10px 0 0 10px
+}
+.catalog .product .qty button:last-child{border-radius:0 10px 10px 0}
+.catalog .product :is(.photo,.qty button):focus-visible{outline-offset:-3px}
+@media(max-width:800px){
+ .catalog .product{--card-pad:8px}
+ .catalog .product .sku-index{margin-bottom:4px}
+}
+@media(max-width:360px){
+ /* Reclaim the gutters only when two cards plus their 10px gap need more room
+    for three 44px quantity controls, e.g. with a non-overlay scrollbar. */
+ .catalog > .grid{margin-inline:clamp(-8px,50% - 145px,0px)}
+ .catalog .product .price{font-size:15px;padding-left:17px;transform-origin:26px center}
+ .catalog .product .price::after{width:31px}
+ .catalog .product .price > span{padding:3px 6px 3px 16px}
+ .catalog .product .long-price{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .catalog [data-motion="added"] .price{animation:tag-swing 350ms ease-in-out}
+ .catalog [data-motion="added"] .sku,.catalog [data-motion="added"] .sku-index::after{
+  animation:index-select 250ms ease-out
+ }
+ .catalog [data-motion="removed"] .sku,.catalog [data-motion="removed"] .sku-index::after{
+  animation:index-select 250ms ease-in reverse
+ }
+ .catalog [data-motion="more"] .quantity-input,
+ .catalog [data-motion="less"] .quantity-input{animation:quantity-step 180ms ease-out}
+ .catalog [data-motion="less"] .quantity-input{--step-start:-4px}
+}
+@keyframes tag-swing{
+ 0%,100%{transform:rotate(0)}
+ 30%{transform:rotate(3deg)}
+ 68%{transform:rotate(-1.5deg)}
+}
+@keyframes index-select{
+ from{background-color:var(--index-light);color:#203e33}
+ to{background-color:var(--index-dark);color:white}
+}
+@keyframes quantity-step{
+ from{transform:translateY(var(--step-start,4px));opacity:.62}
+ to{transform:translateY(0);opacity:1}
+}

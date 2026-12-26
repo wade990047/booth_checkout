@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="24" viewBox="0 0 40 24">
+  <circle cx="34" cy="12" r="4.3" fill="#98662f"/>
+  <circle cx="34" cy="12" r="2.8" fill="#694320" stroke="#f4d58e" stroke-width=".8"/>
+  <defs>
+    <path id="loop" d="M34 12C29 9 26 10 22 11C16 10 9 1 4 5C-4 12 7 20 22 12Q28 14 34 12M22 11Q19 18 12 19M22 11Q18 17 20 21"/>
+    <path id="knot" d="M21 9L19.5 13M23 9L21.5 14M25 9.5L23.5 13.5"/>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#loop" stroke="#79512d" stroke-width="2"/>
+    <use href="#loop" stroke="#d8ab6b" stroke-width="1.4"/>
+    <use href="#loop" stroke="#966637" stroke-width="1.2" stroke-dasharray=".65 1.75"/>
+    <use href="#knot" stroke="#774c24" stroke-width="2.5"/>
+    <use href="#knot" stroke="#d2a260" stroke-width="1.3"/>
+  </g>
+</svg>

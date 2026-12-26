@@ -46,3 +46,7 @@
   .value-grid h3 { margin:0 }
   .feature-image-wrap>img { width:144px }
 }
+
+.hero .trial-link{border:1px solid currentColor;border-radius:12px;padding:12px 18px;min-height:46px}
+.advanced-sample{margin-top:16px}
+.advanced-sample summary{cursor:pointer;padding:12px 0;font-weight:600}

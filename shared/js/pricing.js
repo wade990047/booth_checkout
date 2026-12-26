@@ -1,9 +1,19 @@
 /* Pure checkout rules. Legacy offers are adapted without changing saved data. */
+// One immutable render snapshot. Never reuse after a transaction or an event switch.
+function stockSnapshot(data){
+ const totals=new Map();
+ for(const t of data.transactions)for(const i of t.items)totals.set(i.id,(totals.get(i.id)||0)+i.qty);
+ return new Map(data.products.map(p=>{
+  const qty=totals.get(p.id)||0,remaining=p.initial-qty;
+  return [p.id,{sold:qty,remaining,available:availableFromRemaining(p,remaining)}];
+ }));
+}
+function availableFromRemaining(p,n){return Math.max(0,n+Number(sellsDisplay(p)))}
 function sold(db,id){return db.transactions.reduce((s,t)=>s+t.items.filter(i=>i.id===id).reduce((a,i)=>a+i.qty,0),0)}
 function stock(db,p){return p.initial-sold(db,p.id)}
 // Display items are allowed by default; explicit opt-out is preserved.
 function sellsDisplay(p){return p.sellDisplay!==false}
-function availableStock(db,p){return Math.max(0,stock(db,p)+(sellsDisplay(p)?1:0))}
+function availableStock(db,p){return availableFromRemaining(p,stock(db,p))}
 function categoryRemovalReason(db,name){
  if(name==='無分類')return '無分類為系統分類，不能移除';
  if(!db.categories.includes(name))return '找不到此分類';
@@ -52,7 +62,7 @@ function priceItems(db,cart,qualificationCart=cart){
   const best=candidates.filter(x=>x.productId===id&&x.eligible&&x.saving>0).sort((a,b)=>b.saving-a.saving)[0];
   const discountQty=best?.discountQty||0,unit=best?.unit??p.price,regularQty=qty-discountQty;
   if(best){const used=offers.find(o=>o.id===best.r.id);if(used){used.saving+=best.saving;used.qty+=discountQty}else offers.push({id:best.r.id,name:best.r.name,saving:best.saving,qty:discountQty,scope:'item'})}
-  return {id,name:p.name,sku:p.sku,qty,original:p.price,unit,discountQty,regularQty,total:unit*discountQty+p.price*regularQty};
+  return {id,name:p.name,sku:p.sku,qty,original:p.price,unit,discountQty,regularQty,giftQty:best?.r.type==='category'?discountQty:Math.max(0,qty-(qualificationCart[id]??0)),total:unit*discountQty+p.price*regularQty};
  }).filter(Boolean);return {items,offers};
 }
 function priceCart(db,cart,code='',qualificationCart=cart){
@@ -79,7 +89,7 @@ function validPromotions(d){
   return positive(r.minQty)&&(r.discountLimit==null||positive(r.discountLimit))&&Array.isArray(r.requires)&&r.requires.every(x=>x.id!==p.id&&d.products.some(p=>p.id===x.id)&&positive(x.qty))&&(r.type==='bundle'?nonnegative(r.offer)&&r.offer<=p.price:d.categories.includes(r.category)&&positive(r.threshold)&&positive(r.amount));
  });
 }
-if(typeof module!=='undefined')module.exports={allocateTransactionRevenue,allocateDiscount,productCategories,inCategory,normalizeProducts,giftAllowance,syncTransactionSkus,nextNumericSku,reserveNumericSku,clampQuantity,sortProductItems,zeroInventory,bulkDisplaySetting,productDeletionReason,deleteSelectedProducts,inventoryCsv,sellsDisplay,availableStock,categoryRemovalReason,removeEmptyCategory,sold,stock,priceCart,priceItems,nextNumber,allPromotions,promotionState,validPromotions,isOrderRule,isNthRule,scopeProducts,relatedPromotion,productHasDiscount,resolveGiftCart};
+if(typeof module!=='undefined')module.exports={stockSnapshot,allocateTransactionRevenue,allocateDiscount,productCategories,inCategory,normalizeProducts,giftAllowance,syncTransactionSkus,nextNumericSku,reserveNumericSku,clampQuantity,sortProductItems,zeroInventory,bulkDisplaySetting,productDeletionReason,deleteSelectedProducts,inventoryCsv,sellsDisplay,availableStock,categoryRemovalReason,removeEmptyCategory,sold,stock,priceCart,priceItems,nextNumber,allPromotions,promotionState,validPromotions,isOrderRule,isNthRule,scopeProducts,relatedPromotion,productHasDiscount,resolveGiftCart};
 
 // Auto-added quantities never contribute to category gift spending thresholds.
 function resolveGiftCart(db,manual,declined=new Set()){

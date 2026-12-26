@@ -9,6 +9,21 @@ function revenueReport(data,query='',category=''){
  return {rows,totals,estimated};
 }
 function profitText(n){return (n>0?'+ ':n<0?'− ':'')+money(Math.abs(n))}
+function productEarnings(rows){
+ const catalog=new Map(db.products.map(p=>[p.id,p]));
+ const ranked=[...rows].sort((a,b)=>b.revenue-a.revenue||b.qty-a.qty);
+ const gap=ranked.filter(r=>r.cost>r.revenue).length;
+ return uiTemplate`<details class="earnings"><summary>商品營收排行 · 尚未回本 ${gap} 件</summary>
+ <p>依已儲存的整批成本計算，未填或為零時不顯示回收率。</p>
+ ${ranked.map((r,i)=>{
+  const p=catalog.get(r.id),units=p.initial+Number(sellsDisplay(p));
+  const pct=(n,d)=>d>0?(100*n/d).toFixed(1)+'%':'—';
+  return uiTemplate`<article><strong>${i+1}. ${esc(r.name)}</strong><span>商品營收 ${money(r.revenue)}</span>
+   <span>利潤 ${profitText(r.revenue-r.cost)}</span><span>成本回收率 ${pct(r.revenue,r.cost)}</span>
+   <span>銷售率 ${pct(r.qty,units)}</span></article>`;
+ }).join('')}
+ <p class="sub">銷售率以期間售出件數（含贈品）除以起始庫存加可販售展示品。</p></details>`;
+}
 function revenueHTML(){
  if(revenueCategory&&!db.categories.includes(revenueCategory))revenueCategory='';
  const {rows,totals,estimated,matchingTotal,matchingCount}=currentReport();
@@ -16,6 +31,7 @@ function revenueHTML(){
  <div class="actions inventory-bulk"><input id="revenueSearch" type="search" aria-label="搜尋商品名稱、編號" placeholder="搜尋商品名稱、編號" value="${esc(revenueQuery)}"><label>商品分類 <select id="revenueCategory"><option value="">所有分類</option>${db.categories.map(c=>`<option value="${esc(c)}" ${c===revenueCategory?'selected':''}>${esc(c)}</option>`).join('')}</select></label><button id="exportRevenue">匯出 CSV</button></div>
  <p class="sub">整批成本不按日期分攤，請勿加總不同期間的利潤。篩選會同步更新上方金額；多分類商品只計算一次。印製成本為整批總成本，修改後按儲存。販售單價列出歷史交易原價，未售出則顯示目前定價。</p>
  ${estimated?ui('<p class="notice">部分舊交易未保存訂單折扣分攤範圍，依現有活動重建；活動已移除時按全單分攤。交易總額保持不變。</p>'):''}
+ ${productEarnings(rows)}
  <div class="tablewrap revenue-list"><table><thead><tr><th>商品編號</th><th>商品名稱</th><th class="print-cost-column">整批印製成本</th><th>售出數量</th><th>販售單價</th><th>折扣數量</th><th>總折扣</th><th>營收金額</th></tr></thead><tbody>${rows.map(r=>uiTemplate`<tr><td>${esc(r.sku)}</td><td>${esc(r.name)}</td><td class="print-cost-column" data-label="整批印製成本"><div class="print-cost-editor"><input data-print-cost="${r.id}" type="number" min="0" step="1" aria-label="${esc(r.name)}整批印製成本" value="${esc(costDrafts.get(r.id)??r.cost)}"></div></td><td data-label="售出">${r.qty}</td><td data-label="販售單價">${[...(r.prices.size?r.prices:new Set([r.price]))].sort((a,b)=>a-b).map(money).join(' / ')}</td><td data-label="折扣數量">${r.discountQty}</td><td data-label="總折扣">${money(r.discount)}</td><td><strong>${money(r.revenue)}</strong></td></tr>`).join('')}</tbody></table>${!rows.length?ui('<div class="empty">沒有符合的商品</div>'):''}</div><div class="cost-save-actions"><span class="sub" id="draftCount" role="status"></span><button class="primary" type="button" id="saveCosts" disabled>儲存全部成本</button></div><p class="sub">營收已扣除商品優惠、訂單折抵與優惠碼。訂單折扣按適用商品金額比例分配，整元餘數優先分給低價商品。折扣數量為有折扣的售出件數，同一件不重複計算。</p></section>`;
 }
 function revenueCsv(report){

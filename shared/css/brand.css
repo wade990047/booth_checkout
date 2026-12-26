@@ -317,12 +317,14 @@
 .sales-card{background:var(--design-surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,28px);margin-top:18px}
 .sales-controls,.sales-heading,.sales-controls label,.sales-types,.sales-types button,.sales-name{display:flex;align-items:center;gap:10px}
 .sales-controls,.sales-heading{flex-wrap:wrap}
+.sales-controls{align-items:flex-end}
 .sales-controls label{min-width:0;max-width:100%;flex-wrap:wrap;flex-direction:row}
 .sales-controls select{width:min(220px,100%);min-width:0;margin:0}
 .sales-heading{justify-content:space-between;margin:20px 0;padding-top:20px;border-top:1px solid var(--line)}
 .sales-heading h2{font-size:20px;margin:0 0 5px}
 .sales-heading b{margin-left:6px;color:var(--green);font-size:21px}
 .sales-overview :is(button,select),#salesChoices label{min-height:44px}
+.sales-controls :is(select,button){min-height:46px;padding-block:9px}
 .sales-types{gap:3px;padding:3px;border-radius:14px;background:var(--tint);flex-wrap:wrap}
 .sales-types button{background:transparent;border-color:transparent;gap:6px;justify-content:center;padding:8px 13px}
 .sales-types button[aria-pressed=true]{background:var(--design-surface);border-color:var(--green);font-weight:700;color:var(--green)}

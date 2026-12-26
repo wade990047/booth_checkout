@@ -37,10 +37,19 @@ window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)syncOtherTab(
 $('#modal').addEventListener('close',syncOtherTab);
 window.addEventListener('focus',syncOtherTab);
 matchMedia('(max-width:800px)').addEventListener('change',()=>applyDesign());
-render();
-
+try{
+ const value=localStorage.getItem('little-booth-low');
+ if(value!==null&&/^\d{1,5}$/.test(value))lowLimit=Number(value);
+}catch{}
 window.addEventListener('beforeunload',e=>{if(hasUnsavedPageChanges()||(!previewMode&&(reviewCart||Object.keys(manualCart).length))){e.preventDefault();e.returnValue=''}});
 
 if(bookReadFailed){
+ render();
  openModal('<p>無法讀取原存檔，已停止寫入。請保留網站資料並檢查備份。 / Cannot read saved data. Writes disabled.</p>');
-}else if(new URLSearchParams(location.search).get('trial')==='1'){db=fresh();demo()}else startFirstVisitTour();
+}else if(new URLSearchParams(location.search).get('trial')==='1'){
+ db=fresh();
+ demo();
+}else{
+ render();
+ startFirstVisitTour();
+}

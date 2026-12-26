@@ -1,5 +1,26 @@
 let inventoryQuery='',inventorySelection=new Set(),inventoryCategory='';
-function filteredInventory(){return db.products.filter(p=>(!inventoryCategory||inCategory(p,inventoryCategory))&&(p.name+" "+p.sku).toLowerCase().includes(inventoryQuery.trim().toLowerCase()))}
+let stockFilter='',lowLimit=3;
+function stockState(p,n=stock(db,p)){
+ if(n<0)return 'soldDisplay';
+ if(!n)return sellsDisplay(p)?'display':'sold';
+ return n<=lowLimit?'low':'normal';
+}
+const stockLabels={normal:'可販售',low:'一般庫存偏低',display:'僅展示品',sold:'已售完',soldDisplay:'展示品已售'};
+function stockTag(p,n){
+ const state=stockState(p,n);
+ return `<small class="stock-tag ${state}">${ui(stockLabels[state])}</small>`;
+}
+function stockTools(){
+ return uiTemplate`<select id="stockFilter" aria-label="庫存狀態">
+ <option value="">全部庫存狀態</option>
+ ${Object.entries(stockLabels).map(([key,label])=>`<option value="${key}" ${stockFilter===key?'selected':''}>${ui(label)}</option>`).join('')}
+ </select><label class="low-limit">低庫存上限<input id="lowLimit" type="number" min="0" max="99999" step="1" value="${lowLimit}"></label>`;
+}
+function filteredInventory(levels){
+ const term=inventoryQuery.trim().toLowerCase();
+ return db.products.filter(p=>(!inventoryCategory||inCategory(p,inventoryCategory))&&
+  (!stockFilter||stockState(p,levels?.get(p.id).remaining)===stockFilter)&&(p.name+' '+p.sku).toLowerCase().includes(term));
+}
 function inventoryFilterHTML(id){return uiTemplate`<label class="inventory-filter">顯示分類<select id="${id}"><option value="">所有分類</option>${db.categories.map(c=>`<option value="${esc(c)}" ${inventoryCategory===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`}
 function changeInventoryCategory(value){inventoryCategory=value;inventorySelection.clear()}
 function selectedDisplayOn(){return inventorySelection.size>0&&db.products.filter(p=>inventorySelection.has(p.id)).every(sellsDisplay)}
@@ -10,8 +31,8 @@ function selectedDisplayOn(){return inventorySelection.size>0&&db.products.filte
 function fixedStateText(on,off,enabled){
  return `<span class="fixed-state"><span aria-hidden="${!enabled}">${esc(on)}</span><span aria-hidden="${enabled}">${esc(off)}</span></span>`;
 }
-function displaySwitch(p,editor=false){
- const text=editor?ui('販售展示品'):stock(db,p)<0?ui('展示品已售'):fixedStateText(ui('展示品可售 1'),ui('展示品不販售'),sellsDisplay(p));
+function displaySwitch(p,editor=false,remaining){
+ const text=editor?ui('販售展示品'):(remaining??stock(db,p))<0?ui('展示品已售'):fixedStateText(ui('展示品可售 1'),ui('展示品不販售'),sellsDisplay(p));
  const attrs=editor?'name="allowDisplay"':`data-display="${esc(p.id)}"`;
  const name=editor?ui('販售展示品'):p.name+' · '+ui('販售展示品');
  return `<label class="display-switch"><input type="checkbox" role="switch" ${attrs} aria-label="${esc(name)}" ${sellsDisplay(p)?'checked':''}><span class="switch-track" aria-hidden="true"></span>${text}</label>`;
@@ -61,6 +82,9 @@ function updateInventoryDisplay(input,p){
  const row=input.closest('tr');
  const states=row.querySelectorAll('.display-switch .fixed-state span');
  states.forEach((span,i)=>span.setAttribute('aria-hidden',String(i===0?!p.sellDisplay:p.sellDisplay)));
+ if(stockFilter&&stockState(p)!==stockFilter){render();return}
+ const tag=row.querySelector('.stock-tag');
+ if(tag)tag.outerHTML=stockTag(p);
  row.querySelector('.stock-total .stock-count').textContent=availableStock(db,p);
  $('#availableTotal').textContent=filteredInventory().reduce((sum,item)=>sum+availableStock(db,item),0);
  const bulk=$('[data-action="displayToggle"]');
@@ -73,10 +97,26 @@ function updateInventoryDisplay(input,p){
 function bulkDisplayText(){
  return fixedStateText(ui("所選商品：關閉展示品"),ui("所選商品：開啟展示品"),selectedDisplayOn());
 }
-function inventoryHTML(){if(inventoryCategory&&!db.categories.includes(inventoryCategory))changeInventoryCategory('');const all=filteredInventory();inventorySelection=new Set([...inventorySelection].filter(id=>all.some(p=>p.id===id)));return uiTemplate`<section class="view inventory-view"><div class="stats"><div class="stat"><span class="sub">商品總數</span><strong>${all.length}<small class="sub"> 件</small></strong></div><div class="stat"><span class="sub">一般剩餘</span><strong>${all.reduce((s,p)=>s+Math.max(0,stock(db,p)),0)}</strong></div><div class="stat"><span class="sub">合計可售</span><strong id="availableTotal">${all.reduce((s,p)=>s+availableStock(db,p),0)}</strong></div></div><div class="filters"><input type="search" id="inventorySearch" placeholder="搜尋商品名稱、編號" value="${esc(inventoryQuery)}">${inventoryFilterHTML("inventoryCategory")}</div>${inventorySelection.size?inventoryBulkHTML():""}<details class="stock-options"><summary>顯示欄位與庫存說明</summary><p>一般庫存不含展示品。另有一件展示品可售時，請開啟販售展示品。展示品已售時，一般剩餘以 0 計。</p><div class="columns">${Object.entries(cols).map(([k,v])=>`<label><input type="checkbox" data-col="${k}" ${visible.includes(k)?'checked':''}>${ui(v)}</label>`).join('')}</div></details><div class="tablewrap stock-list"><table><thead><tr><th aria-label="全選商品"><input type="checkbox" id="inventorySelectAll" aria-label="全選商品" ${all.length&&inventorySelection.size===all.length?'checked':''} ${!all.length?'disabled':''}></th>${Object.entries(cols).filter(([k])=>visible.includes(k)).map(([k,v])=>`<th>${ui(k==="current"?"一般剩餘":v)}</th>`).join('')}<th>合計可售</th><th>管理</th></tr></thead><tbody>${sortProductItems(all).map(p=>uiTemplate`<tr><td><input type="checkbox" data-inventory-select="${p.id}" aria-label="選取 ${esc(p.name)}" ${inventorySelection.has(p.id)?'checked':''}></td>${Object.keys(cols).filter(k=>visible.includes(k)).map(k=>`<td class="stock-${k}" data-label="${ui(k==='current'?'一般剩餘':cols[k])}">${k==='sellDisplay'?displaySwitch(p):k==='current'?Math.max(0,stock(db,p)):k==='sold'?sold(db,p.id):k==='price'?money(p.price):k==='category'?esc(productCategories(p).join('、')||ui('無分類')):esc(p[k])}</td>`).join('')}<td class="stock-total" data-label="合計可售"><span class="stock-count" style="--digits:${String(Math.max(0,stock(db,p)+1)).length}">${availableStock(db,p)}</span></td><td class="stock-buttons"><button class="stock-details" aria-expanded="false">明細</button><button data-adjust="${p.id}">調整</button><button class="icon" data-action="edit" data-id="${p.id}">編輯</button></td></tr>`).join('')}</tbody></table>${!all.length?ui('<div class="empty">新增商品後，庫存資料會自動出現在這裡。</div>'):''}</div><details class="danger-zone"><summary>全店操作 · ${db.products.length} 件商品</summary><p>不受勾選或篩選影響</p><button data-action="zeroInventory" class="danger" ${db.products.length?"":"disabled"}>所有商品庫存歸零</button></details></section>`}
+function inventoryHTML(){if(inventoryCategory&&!db.categories.includes(inventoryCategory))changeInventoryCategory('');
+ const levels=stockSnapshot(db),all=filteredInventory(levels);
+ inventorySelection=new Set([...inventorySelection].filter(id=>all.some(p=>p.id===id)));
+ return uiTemplate`<section class="view inventory-view"><div class="stats"><div class="stat"><span class="sub">商品總數</span><strong>${all.length}<small class="sub"> 件</small></strong></div><div class="stat"><span class="sub">一般剩餘</span><strong>${all.reduce((s,p)=>s+Math.max(0,levels.get(p.id).remaining),0)}</strong></div><div class="stat"><span class="sub">合計可售</span><strong id="availableTotal">${all.reduce((s,p)=>s+levels.get(p.id).available,0)}</strong></div></div>
+ <div class="filters"><input type="search" id="inventorySearch" placeholder="搜尋商品名稱、編號" value="${esc(inventoryQuery)}">${inventoryFilterHTML("inventoryCategory")}${stockTools()}</div>${inventorySelection.size?inventoryBulkHTML():""}<details class="stock-options"><summary>顯示欄位與庫存說明</summary><p>一般庫存不含展示品。另有一件展示品可售時，請開啟販售展示品。展示品已售時，一般剩餘以 0 計。</p><div class="columns">${Object.entries(cols).map(([k,v])=>`<label><input type="checkbox" data-col="${k}" ${visible.includes(k)?'checked':''}>${ui(v)}</label>`).join('')}</div></details>
+ <div class="tablewrap stock-list"><table><thead><tr><th aria-label="全選商品"><input type="checkbox" id="inventorySelectAll" aria-label="全選商品" ${all.length&&inventorySelection.size===all.length?'checked':''} ${!all.length?'disabled':''}></th>${Object.entries(cols).filter(([k])=>visible.includes(k)).map(([k,v])=>`<th>${ui(k==="current"?"一般剩餘":v)}</th>`).join('')}<th>合計可售</th><th>管理</th></tr></thead><tbody>${sortProductItems(all).map(p=>uiTemplate`<tr><td><input type="checkbox" data-inventory-select="${p.id}" aria-label="選取 ${esc(p.name)}" ${inventorySelection.has(p.id)?'checked':''}></td>${Object.keys(cols).filter(k=>visible.includes(k)).map(k=>`<td class="stock-${k}" data-label="${ui(k==='current'?'一般剩餘':cols[k])}">${k==='sellDisplay'?displaySwitch(p,false,levels.get(p.id).remaining):k==='current'?Math.max(0,levels.get(p.id).remaining):k==='sold'?levels.get(p.id).sold:k==='price'?money(p.price):k==='category'?esc(productCategories(p).join('、')||ui('無分類')):esc(p[k])}</td>`).join('')}<td class="stock-total" data-label="合計可售"><span class="stock-count" style="--digits:${String(Math.max(0,levels.get(p.id).remaining+1)).length}">${levels.get(p.id).available}</span>${stockTag(p,levels.get(p.id).remaining)}</td><td class="stock-buttons"><button class="stock-details" aria-expanded="false">明細</button><button data-adjust="${p.id}">調整</button><button class="icon" data-action="edit" data-id="${p.id}">編輯</button></td></tr>`).join('')}</tbody></table>${!all.length?ui('<div class="empty">新增商品後，庫存資料會自動出現在這裡。</div>'):''}</div><details class="danger-zone"><summary>全店操作 · ${db.products.length} 件商品</summary><p>不受勾選或篩選影響</p><button data-action="zeroInventory" class="danger" ${db.products.length?"":"disabled"}>所有商品庫存歸零</button></details></section>`}
 
 // Changing the allowance never rewrites completed transactions.
 function bindInventoryControls(){
+ if($('#stockFilter')){
+  $('#stockFilter').onchange=e=>{
+   stockFilter=e.target.value;inventorySelection.clear();render();$('#stockFilter').focus();
+  };
+  $('#lowLimit').onchange=e=>{
+   if(!e.target.value||!e.target.validity.valid){e.target.value=lowLimit;return}
+   lowLimit=Number(e.target.value);
+   if(!previewMode)try{localStorage.setItem('little-booth-low',String(lowLimit))}catch{toast(ui('無法儲存偏好'))}
+   render();$('#lowLimit').focus();
+  };
+ }
  document.querySelectorAll('.stock-details').forEach(b=>b.onclick=()=>{
   const expanded=b.closest('tr').classList.toggle('expanded');
   b.setAttribute('aria-expanded',String(expanded));b.textContent=ui(expanded?'收合':'明細');

@@ -1,5 +1,54 @@
 [
   {
+    "id": "event-preview-banners",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "場次預覽與自訂橫幅",
+    "description": "查看歷史場次不會改變記帳對象。可加入地點、攤位編號、備註與橫幅，複製活動時也能沿用橫幅。"
+  },
+  {
+    "id": "backup-media-taipei",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "備份包含場次橫幅",
+    "description": "備份檔名採台灣日期，資料與備份頁顯示帳本用量與上次啟動匯出的時間。"
+  },
+  {
+    "id": "management-tickets-stock",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "優惠試算與庫存篩選",
+    "description": "用已儲存的規則試算組合優惠、贈品及優惠碼。庫存可依狀態篩選並調整低庫存門檻。"
+  },
+  {
+    "id": "receipt-metrics",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "交易收據與商品回收率",
+    "description": "交易概覽新增付費件數、贈送數量與營收。可從訂單清單查看收據，在商品營收查看排行、利潤和回收率。"
+  },
+  {
+    "id": "home-six-trial",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "免匯入試用與六大功能介紹",
+    "description": "首頁可直接進入試用，查看更新後的六大功能與範例畫面。"
+  },
+  {
+    "id": "sales-overview-filter-alignment",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "交易概覽篩選列對齊",
+    "description": "商品分類標題換行時，下拉選單與同列的「選擇商品比較」、「清除選取」按鈕維持對齊。"
+  },
+  {
+    "id": "shop-index-twine-tags",
+    "status": "published",
+    "date": "2026-12-26",
+    "title": "商品卡手帳索引與麻繩吊牌",
+    "description": "商品編號改用手帳索引，價格放在土黃色麻繩吊牌上。首次選取時吊牌輕擺，索引變深，增減數量時數字上下移動，移除後索引回到淺色。開啟系統減少動態效果時直接更新。"
+  },
+  {
     "id": "sales-overview-display-switch",
     "status": "published",
     "date": "2026-12-23",

@@ -1,7 +1,7 @@
-let eventFilter=null,eventMetric='revenue';
+let previewEventId=null,eventFilter=null,eventMetric='revenue';
 function hasEventCart(){return reviewCart||!!orderNote||Object.keys(manualCart).length>0}
 function resetEventView(){
- resetCart();lastSale=null;designDraft=null;category='所有';collapsed=innerWidth<801;
+ previewEventId=null;stockFilter="";resetCart();lastSale=null;designDraft=null;category='所有';collapsed=innerWidth<801;
  query=inventoryQuery=inventoryCategory=managedSource=managedQuery=orderSearch=fromDay=toDay=revenueQuery=revenueCategory='';
  for(const s of [inventorySelection,managedCategorySelection,managedProductSelection,categoryDrafts,costDrafts])s.clear();
  categoryCreateDraft=null;eventFilter=null;
@@ -61,13 +61,16 @@ function eventForm(editing,sourceId=''){
   <label><input type="radio" name="mode" value="copy">複製其他活動的商品、分類與優惠</label>
   <div id="copyOptions" hidden>
    <label>來源活動<select name="sourceEvent">${eventBook.events.map(e=>`<option value="${e.id}">${esc(eventName(e))} · ${e.start}</option>`).join('')}</select></label>
-   <p>沿用來源活動的剩餘庫存與優惠碼，不複製交易紀錄與印製成本。來源活動不變。</p>
+   <label><input name="reuseBanner" type="checkbox">沿用來源橫幅</label>
+  <p>沿用來源活動的剩餘庫存與優惠碼，不複製交易紀錄與印製成本。來源活動不變。</p>
   </div>
   <label><input type="radio" name="mode" value="move">移入目前整份存檔</label>
   <div id="moveWarning" hidden><p>${esc(eventName(current))} · ${db.products.length} 件商品 · ${db.transactions.length} 筆交易</p>
-  <p>移入後，原活動只保留名稱與日期。所有活動仍共用同一份設計。</p></div></fieldset>`}
+  <p>移入後，原活動保留場次資訊與橫幅。所有活動仍共用同一份設計。</p></div></fieldset>`}
+  ${eventFieldsHTML(editing?current.info:{})}
   <p id="eventError" role="alert"></p><div class="formactions"><button type="button" id="cancelEvent">取消</button><button type="submit" class="primary">${ui(editing?'儲存':'建立並切換')}</button></div></form>`);
- const form=$('#eventForm');
+ const form=$('#eventForm'),snapshot=storageSnapshot;
+ const saveBanner=setupBanner(form,editing?current.info?.banner:null);
  $('#cancelEvent').onclick=closeModal;
  if(!editing){
   form.elements.sourceEvent.value=original?.id||current.id;
@@ -77,12 +80,16 @@ function eventForm(editing,sourceId=''){
    $('#moveWarning').hidden=mode!=='move';
    $('#copyOptions').hidden=mode!=='copy';
    form.elements.sourceEvent.disabled=mode!=='copy';
+   const reuse=form.elements.reuseBanner;
+   reuse.disabled=!eventBook.events.find(e=>e.id===form.elements.sourceEvent.value)?.info?.banner;
+   if(reuse.disabled)reuse.checked=false;
+   form.querySelector('.banner-editor').hidden=mode==='copy'&&reuse.checked;
   };
   form.onchange=showMode;
   showMode();
   if(original)form.elements.eventName.select();
  }
- form.onsubmit=ev=>{
+ form.onsubmit=async ev=>{
   ev.preventDefault();
   const fields=new FormData(form),name=fields.get('eventName').trim(),start=fields.get('start'),end=fields.get('end');
   const error=s=>$('#eventError').textContent=ui(s);
@@ -93,28 +100,54 @@ function eventForm(editing,sourceId=''){
   if(copy&&!source)return error('請選擇來源活動');
   if(move&&!window.confirm(ui('確認移動整份存檔？原活動將清空。')))return;
   const next=editing?{...current,name,start,end}:{id:uid(),name,start,end,data:move?db:copy?copyEventCatalog(source.data):fresh()};
+  const info={},assets=new Map();
+  for(const key of ['venue','booth','note'])if(fields.get(key).trim())info[key]=fields.get(key).trim();
+  try{
+   if(copy&&fields.has('reuseBanner')&&source.info?.banner)info.banner=source.info.banner;
+   else saveBanner(info,assets);
+  }catch(err){return error(err.message)}
+  delete next.info;
+  if(Object.keys(info).length)next.info=info;
   const events=eventBook.events.map(e=>e!==current?e:editing?next:move?{...e,data:fresh()}:e);
   if(!editing)events.unshift(next);
-  if(!saveBook({...eventBook,active:next.id,events}))return error('活動未儲存，請確認儲存空間與其他分頁。');
+  const submit=form.querySelector('[type=submit]');
+  if(submit.disabled)return;
+  submit.disabled=true;
+  const saved=await commitMediaBook({...eventBook,active:next.id,events},assets,snapshot,
+   ()=>form.isConnected&&$('#modal').open&&(editing||!hasEventCart()));
+  submit.disabled=false;
+  if(!saved)return error('活動未儲存，請確認儲存空間與其他分頁。');
   if(!editing)resetEventView();
   closeModal();render();
  };
 }
+function reportEvent(){
+ return eventBook.events.find(e=>e.id===previewEventId)||selectedEvent(eventBook);
+}
 function eventsHTML(){
  if(previewMode)return uiTemplate`<section class="view"><p class="transaction">請先結束試用</p></section>`;
- const active=selectedEvent(eventBook);
- const report=revenueReport(active.data);
+ const active=selectedEvent(eventBook),shown=reportEvent(),info=shown.info||{},today=localDay(new Date());
+ const report=revenueReport(shown.data);
+ const place=[info.venue,info.booth].filter(Boolean).map(esc).join(' · ');
  return uiTemplate`<section class="view events-view">
   <div class="event-list"><div class="row"><h2>活動列表</h2><button class="primary" id="newEvent">＋ 新增活動</button></div>
   ${eventBook.events.map(e=>{
-   const {totals:t}=e===active?report:revenueReport(e.data);
-   return uiTemplate`<div class="event-card"><button type="button" data-event-id="${e.id}" aria-pressed="${e===active}">
-   <span class="row"><strong>${esc(eventName(e))}</strong><small>${ui(e===active?'使用中':'切換活動')}</small></span>
-   <span class="event-period">${e.start} – ${e.end}</span>
+   const {totals:t}=e===shown?report:revenueReport(e.data);
+   return uiTemplate`<div class="event-card"><button type="button" data-event-id="${e.id}" aria-pressed="${e===shown}">${eventArtwork(e)}
+   <span class="row"><strong>${esc(eventName(e))}</strong><small>${ui(e===active?'使用中':'預覽報表')}</small></span>
+   <span class="event-period">${e.start}${e.start!==e.end?' – '+e.end:''}</span>
+   <span class="date-stamp">${ui(today<e.start?'籌備中':today>e.end?'已結束':'活動期間')}</span>
    <span class="event-preview"><span>總成本　${money(t.cost)}</span><span>利潤　<b class="${profitClass(t.profit)}">${profitText(t.profit)}</b></span></span></button>
    <button type="button" data-copy-event="${e.id}" aria-label="${esc(ui('複製活動')+' · '+eventName(e))}">複製活動</button></div>`
   }).join('')}</div>
-  <div class="event-report"><div class="row"><div><h2>${esc(eventName(active))}</h2><span class="event-period">${active.start} – ${active.end}</span></div><div class="event-tools"><button id="editEvent">編輯活動資料</button><button id="deleteEvent" ${eventBook.events.length===1?'disabled':''}>刪除活動</button></div></div>
+  <div class="event-report" tabindex="-1">
+  ${eventArtwork(shown)}
+  <div class="row"><div><small class="report-mode">${ui(shown===active?'目前記帳場次':'僅預覽，未切換場次')}</small>
+  <h2>${esc(eventName(shown))}</h2><span class="event-period">${shown.start} – ${shown.end}</span></div>
+  <div class="event-tools">${shown===active?uiTemplate`<button id="editEvent">編輯活動資料</button><button id="deleteEvent" ${eventBook.events.length===1?'disabled':''}>刪除活動</button>`:
+   uiTemplate`<button class="primary" id="activateEvent">設為目前場次</button>`}</div></div>
+  ${place?`<p>${place}</p>`:''}
+  ${info.note?`<p class="note-text">${esc(info.note)}</p>`:''}
   ${eventBook.events.length===1?ui('<p>至少需保留一筆活動。</p>'):''}
   <div class="event-stats">${eventTotals(report.totals)}</div>
   <div class="event-chart-head"><h3>商品分類佔比</h3><select id="eventMetric" aria-label="商品分類佔比"><option value="revenue">營收金額</option><option value="qty">售出數量</option></select></div>
@@ -159,17 +192,30 @@ function bindEvents(){
  if(page!=='events'||previewMode)return;
  const blocked=()=>{if(!hasEventCart())return false;toast(ui('請先完成結帳或清空購物袋，再切換活動。'));return true};
  $('#newEvent').onclick=()=>{if(!blocked())eventForm(false)};
- $('#deleteEvent').onclick=()=>{if(!blocked())deleteCurrentEvent()};
+ if($('#deleteEvent'))$('#deleteEvent').onclick=()=>{if(!blocked())deleteCurrentEvent()};
  document.querySelectorAll('[data-copy-event]').forEach(b=>b.onclick=()=>{
   if(!blocked())eventForm(false,b.dataset.copyEvent);
  });
- $('#editEvent').onclick=()=>eventForm(true);
+ if($('#editEvent'))$('#editEvent').onclick=()=>eventForm(true);
+ const shown=reportEvent();
+ loadBannerPreviews($('.events-view'));
  document.querySelectorAll('[data-event-id]').forEach(b=>b.onclick=()=>{
-  const active=b.dataset.eventId;
-  if(active===eventBook.active||blocked())return;
-  if(saveBook({...eventBook,active})){resetEventView();render();slidePanel($('.event-report'));toast(ui('已切換活動')+' · '+eventName(selectedEvent(eventBook)))}
+  previewEventId=b.dataset.eventId;
+  const offset=$('.event-list').scrollTop;
+  eventFilter=null;render();
+  $('.event-list').scrollTop=offset;
+  const panel=$('.event-report');
+  panel.focus({preventScroll:true});slidePanel(panel);
+  if(innerWidth<=1000)panel.scrollIntoView({block:'start'});
  });
- const {parts}=eventSummary(db);
+ if($('#activateEvent'))$('#activateEvent').onclick=()=>{
+  if(blocked())return;
+  if(saveBook({...eventBook,active:shown.id})){
+   resetEventView();render();slidePanel($('.event-report'));
+   toast(ui('已切換活動')+' · '+eventName(shown));
+  }
+ };
+ const {parts}=eventSummary(shown.data);
  $('#eventMetric').value=eventMetric;
  $('#eventMetric').onchange=e=>{eventMetric=e.target.value;drawEventChart(parts)};
  drawEventChart(parts);
@@ -195,6 +241,8 @@ function deleteCurrentEvent(){
   $('#confirmDeletion').onclick=()=>{
    if(snapshot!==storageSnapshot||selectedEvent(eventBook)!==current||!events.length)return;
    if(saveBook({...eventBook,active:events[0].id,events})){
+    const key=current.info?.banner;
+    if(key&&!bannerKeys(eventBook).has(key))void removeBanners([key]);
     resetEventView();closeModal();render();toast(ui('已刪除活動'));
    }
   };

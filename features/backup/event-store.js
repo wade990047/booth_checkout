@@ -1,4 +1,5 @@
 // v3: [3, active id, [[id, name, start, end, ledger], ...], shared design entries]
+// v4 adds optional event metadata after each ledger. Media bytes travel only in portable backups.
 // Row order is part of the file format. A final list preserves extension fields.
 const eventFields={
  ledgerV2:'version products categories coupons transactions promotions categoryIds hiddenCategories printCosts design',
@@ -43,8 +44,26 @@ function initialBook(data=fresh()){
  return {active:'initial',design,events:[{id:'initial',name:'初始活動',start,end:days.at(-1)||start,data:ledger}]};
 }
 function selectedEvent(book){return book.events.find(e=>e.id===book.active)}
+// Keep v3 byte-compatible for books without event metadata. v4 adds a sixth column.
 function packBook(book){
- return [3,book.active,book.events.map(e=>[e.id,e.name,e.start,e.end,eventRecord('ledger',e.data)]),Object.entries(book.design||{})];
+ const version=book.events.some(e=>e.info)?4:3;
+ const events=book.events.map(e=>{
+  const row=[e.id,e.name,e.start,e.end,eventRecord('ledger',e.data)];
+  if(version===4)row.push(e.info||{});
+  return row;
+ });
+ return [version,book.active,events,Object.entries(book.design||{})];
+}
+function eventInfo(info){
+ if(!info||typeof info!=='object'||Array.isArray(info))throw Error('Invalid event metadata');
+ const result={};
+ for(const [key,value] of Object.entries(info)){
+  const limit={venue:100,booth:40,note:600,banner:80}[key];
+  if(!Number.isInteger(limit)||typeof value!=='string'||value.length>limit||
+   (key==='banner'&&!/^[a-zA-Z0-9_-]+$/.test(value)))throw Error('Invalid event field');
+  if(value)result[key]=value;
+ }
+ return result;
 }
 function validEventDay(s){
  return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -55,11 +74,11 @@ function readBook(value){
   return initialBook(normalizeProducts(value));
  }
  const legacy=value[0]===2&&value.length===3;
- if(!legacy&&(value[0]!==3||value.length!==4||!Array.isArray(value[3])||value[3].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Invalid shared design');
+ if(!legacy&&(![3,4].includes(value[0])||value.length!==4||!Array.isArray(value[3])||value[3].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Invalid shared design');
  if(!Array.isArray(value[2]))throw Error('Invalid format');
  const ids=new Set(),names=new Set(),ledgers=new Set();
  const events=value[2].map(row=>{
-  if(!Array.isArray(row)||row.length!==5)throw Error('Invalid event');
+  if(!Array.isArray(row)||row.length!==(value[0]===4?6:5))throw Error('Invalid event');
   const [id,name,start,end,ledger]=row;
   if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(id)||ids.has(id)||typeof name!=='string'||!name.trim()||name.length>60||names.has(name.trim())||!validEventDay(start)||!validEventDay(end)||start>end)throw Error('Invalid event');
   ids.add(id);names.add(name.trim());
@@ -71,7 +90,9 @@ function readBook(value){
    if(ledgers.has(signature))throw Error('Duplicate ledger');
    ledgers.add(signature);
   }
-  return {id,name,start,end,data:normalizeProducts(data)};
+  const event={id,name,start,end,data:normalizeProducts(data)};
+  if(value[0]===4)event.info=eventInfo(row[5]);
+  return event;
  });
  if(!ids.has(value[1]))throw Error('Unknown event');
  const book={active:value[1],events};

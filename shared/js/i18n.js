@@ -2262,6 +2262,226 @@ Object.assign(uiDictionary,{
  '各商品銷量與佔比':['Units sold and share by product','商品別販売数と割合'],
  '含贈品，佔比依目前顯示的商品計算。':['Includes gifts. Shares are based on the products shown.','特典を含みます。表示中の商品の合計に対する割合です。']
 });
+Object.assign(uiDictionary,{
+ "預覽報表": [
+  "Preview report",
+  "レポートを見る"
+ ],
+ "目前記帳場次": [
+  "Active event",
+  "記帳中のイベント"
+ ],
+ "僅預覽，未切換場次": [
+  "Preview only · active event unchanged",
+  "プレビュー中・記帳先は変更されません"
+ ],
+ "設為目前場次": [
+  "Make active",
+  "記帳先に設定"
+ ],
+ "活動地點": [
+  "Venue",
+  "会場"
+ ],
+ "攤位編號": [
+  "Booth number",
+  "ブース番号"
+ ],
+ "活動備註": [
+  "Event notes",
+  "イベントメモ"
+ ],
+ "沿用來源橫幅": [
+  "Reuse source banner",
+  "元のバナーを引き継ぐ"
+ ],
+ "活動橫幅": [
+  "Event banner",
+  "イベントバナー"
+ ],
+ "選擇圖片或拖曳至此": [
+  "Choose or drop an image here",
+  "画像を選択またはドロップ"
+ ],
+ "移除橫幅": [
+  "Remove banner",
+  "バナーを削除"
+ ],
+ "圖片處理中，請稍候": [
+  "Processing image. Please wait.",
+  "画像を処理しています"
+ ],
+ "圖片過大，請更換圖片": [
+  "Image too large. Choose another.",
+  "画像が大きすぎます。別の画像を選んでください"
+ ],
+ "圖片無法讀取": [
+  "Cannot read image",
+  "画像を読み込めません"
+ ],
+ "橫幅儲存失敗，原資料已保留": [
+  "Could not save banner. Original data kept.",
+  "バナーを保存できません。元のデータを保持しました"
+ ],
+ "無法讀取橫幅": [
+  "Cannot load banner",
+  "バナーを読み込めません"
+ ],
+ "舊橫幅未能清理": [
+  "Old banner could not be removed",
+  "古いバナーを削除できません"
+ ],
+ "資料已變動，請重新確認": [
+  "Data changed. Review and retry.",
+  "データが変更されました。再度確認してください"
+ ],
+ "匯出失敗，請檢查橫幅與儲存空間": [
+  "Export failed. Check banners and storage.",
+  "書き出し失敗。バナーと空き容量を確認してください"
+ ],
+ "帳本估計用量（不含橫幅）": [
+  "Estimated ledger size (excluding banners)",
+  "帳簿の推定容量（バナーを除く）"
+ ],
+ "上次啟動匯出": [
+  "Last export requested",
+  "前回の書き出し操作"
+ ],
+ "尚無紀錄": [
+  "No record",
+  "履歴なし"
+ ],
+ "收攤後請匯出全部活動，並確認檔案已下載。": [
+  "After closing, export all events and verify the download.",
+  "終了後に全イベントを書き出し、保存を確認してください。"
+ ],
+ "目前場次": [
+  "Current event",
+  "現在のイベント"
+ ],
+ "全部活動": [
+  "All events",
+  "すべてのイベント"
+ ],
+ "可販售": [
+  "Available",
+  "販売可"
+ ],
+ "一般庫存偏低": [
+  "Low stock",
+  "在庫少"
+ ],
+ "僅展示品": [
+  "Display only",
+  "見本のみ"
+ ],
+ "展示品已售": [
+  "Display sold",
+  "見本販売済み"
+ ],
+ "庫存狀態": [
+  "Stock status",
+  "在庫状況"
+ ],
+ "全部庫存狀態": [
+  "All stock states",
+  "すべての在庫状態"
+ ],
+ "低庫存上限": [
+  "Low stock at or below",
+  "在庫警告の上限"
+ ],
+ "無法儲存偏好": [
+  "Could not save preference",
+  "設定を保存できません"
+ ],
+ "優惠試算": [
+  "Test discounts",
+  "割引を試算"
+ ],
+ "免費贈品": [
+  "Free gift",
+  "無料特典"
+ ],
+ "只試算已儲存的優惠，不會扣庫存或修改購物袋。": [
+  "Uses saved rules. Stock and bag stay unchanged.",
+  "保存した割引で試算します。在庫とカートは変わりません。"
+ ],
+ "不使用優惠碼": [
+  "No code",
+  "コードなし"
+ ],
+ "請輸入可售範圍內的整數": [
+  "Enter a whole number within available stock.",
+  "販売可能数以内の整数を入力してください"
+ ],
+ "關閉": [
+  "Close",
+  "閉じる"
+ ],
+ "整單金額": [
+  "Order total",
+  "注文合計"
+ ],
+ "本場全部交易": [
+  "All transactions for this event",
+  "このイベントの全取引"
+ ],
+ "非贈品件數": [
+  "Non-gift units",
+  "特典以外の点数"
+ ],
+ "贈送數量": [
+  "Gift units",
+  "特典の点数"
+ ],
+ "統計項目": [
+  "Measure",
+  "集計項目"
+ ],
+ "佔比依目前顯示的商品計算。": [
+  "Shares are based on the products shown.",
+  "表示中の商品を基準に集計します。"
+ ],
+ "未能辨識贈品的舊交易已排除": [
+  "Legacy units without gift information excluded",
+  "特典を判別できない旧明細を除外"
+ ],
+ "商品營收排行 · 尚未回本": [
+  "Revenue ranking · below cost",
+  "売上順・費用未回収"
+ ],
+ "依已儲存的整批成本計算，未填或為零時不顯示回收率。": [
+  "Based on saved batch costs. No recovery rate for zero or missing costs.",
+  "保存した総原価を使用します。未入力またはゼロの場合は回収率を表示しません。"
+ ],
+ "成本回收率": [
+  "Cost recovery",
+  "原価回収率"
+ ],
+ "銷售率": [
+  "Sell-through",
+  "消化率"
+ ],
+ "銷售率以期間售出件數（含贈品）除以起始庫存加可販售展示品。": [
+  "Units sold in the period (including gifts) divided by initial stock plus sellable displays.",
+  "期間内の販売数（特典含む）を初期在庫と販売可能な見本の合計で割ります。"
+ ]
+});
+Object.assign(uiDictionary,{
+ '儲存':['Save','保存'],
+ '選取':['Select','選択'],
+ '分類編號':['Category ID','カテゴリ番号'],
+ '商品數量':['Product count','商品数'],
+ '原活動保留場次資訊與橫幅。':['The original event retains its details and banner.','元のイベント情報とバナーは残ります。'],
+ '籌備中':['Upcoming','準備中'],
+ '已結束':['Ended','終了'],
+ '活動期間':['Ongoing','開催中'],
+ '付費商品件數':['Paid units','有料商品数'],
+ '以商品優惠後單價大於零計算，不含訂單與優惠碼折抵。':['Positive item prices after item discounts, before order and code discounts.','商品割引後の単価が正のものを集計します。注文割引とコードの適用前です。'],
+ '帳本較大，請先備份並留意瀏覽器儲存空間。':['Large ledger. Back up now and check browser storage.','帳簿の容量が大きくなっています。バックアップし空き容量を確認してください。'],
+ '篩選會同步更新上方金額；多分類商品只計算一次。印製成本為整批總成本，修改後按儲存。販售單價列出歷史交易原價，未售出則顯示目前定價。':['Filters update totals. Products count once across categories. Save changes to batch costs. Prices show historical list prices or the current price for unsold items.','条件に応じて合計が変わり、複数カテゴリの商品も一度だけ集計します。総原価の変更後は保存してください。価格は過去の定価、未販売なら現在の定価です。']
+});
 const uiPattern=new RegExp(Object.keys(uiDictionary).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'g');
 function ui(text,language=currentLanguage()){
  if(typeof text!=='string'||normalizeLanguage(language)==='zh-Hant')return text;

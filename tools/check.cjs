@@ -1,1 +1,28 @@
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cp=require('node:child_process');const root=path.resolve(__dirname,'..');process.chdir(root);function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])}const files=walk(root);for(const file of files){if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});if(file.endsWith('.html'))for(const m of fs.readFileSync(file,'utf8').matchAll(/(?:src|href)="([^"#]+)"/g)){if(!fs.existsSync(path.resolve(path.dirname(file),m[1])))throw Error('Missing '+m[1])}}for(const f of fs.readdirSync(path.join(root,'tools/tests')))cp.execFileSync(process.execPath,[path.join(root,'tools/tests',f)],{stdio:'inherit'});console.log('PASS: all JS syntax and all HTML entry dependencies');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const cp=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+process.chdir(root);
+
+function walk(dir){
+ return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
+  const file=path.join(dir,entry.name);
+  return entry.isDirectory()?walk(file):[file];
+ });
+}
+
+for(const file of walk(root)){
+ if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+ if(!file.endsWith('.html'))continue;
+ const html=fs.readFileSync(file,'utf8');
+ for(const [,url] of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
+  const [relative]=url.split(/[?#]/,1);
+  if(!fs.existsSync(path.resolve(path.dirname(file),relative)))throw Error('Missing '+url+' in '+file);
+ }
+}
+
+for(const file of fs.readdirSync(path.join(root,'tools/tests'))){
+ cp.execFileSync(process.execPath,[path.join(root,'tools/tests',file)],{stdio:'inherit'});
+}
+console.log('PASS: all JS syntax and all HTML entry dependencies');
