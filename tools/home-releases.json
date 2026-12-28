@@ -1,5 +1,12 @@
 [
   {
+    "id": "shop-plain-price",
+    "status": "published",
+    "date": "2026-12-28",
+    "title": "商品卡直接顯示價格",
+    "description": "移除麻繩吊牌與擺動效果，定價與品名、庫存靠左對齊。保留商品編號索引與數量變化提示。"
+  },
+  {
     "id": "event-preview-banners",
     "status": "published",
     "date": "2026-12-26",
@@ -46,7 +53,7 @@
     "status": "published",
     "date": "2026-12-26",
     "title": "商品卡手帳索引與麻繩吊牌",
-    "description": "商品編號改用手帳索引，價格放在土黃色麻繩吊牌上。首次選取時吊牌輕擺，索引變深，增減數量時數字上下移動，移除後索引回到淺色。開啟系統減少動態效果時直接更新。"
+    "description": "商品編號改用手帳索引，選取時索引變深，增減數量時數字上下移動。此版的麻繩價格吊牌與擺動效果已於後續版本移除。"
   },
   {
     "id": "sales-overview-display-switch",

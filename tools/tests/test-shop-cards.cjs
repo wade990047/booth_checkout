@@ -22,7 +22,8 @@ function render(qty,category='所有'){
 const first=render(0);
 assert.doesNotMatch(first,/data-motion/);
 assert.match(first,/紙品 &lt;春&gt;/);
-assert.match(first,/NT\$ 1,234,567/);
+assert.match(first,/<span class="price">NT\$ 60<\/span>/);
+assert.match(first,/<span class="price long-price">NT\$ 1,234,567<\/span>/);
 assert.match(first,/data-add="b" disabled/);
 assert.match(render(1),/data-motion="added"/);
 assert.match(render(2),/data-motion="more"/);

@@ -22,7 +22,7 @@ function productCardHTML(p,previous,inventory,promotions){
    <div class="sku-index"><span class="sku">${esc(p.sku)}</span></div>
    <h3>${esc(p.name)}</h3>
    <div class="row">
-    <span class="price${price.length>=10?' long-price':''}"><span>${price}</span></span>
+    <span class="price${price.length>=10?' long-price':''}">${price}</span>
     <span class="stock">${unavailable?ui(n<0?'⊘ 展示品已售':'⊘ 已售完'):n===0?ui('展示品 1 件'):ui('庫存 ')+n+(sellsDisplay(p)?ui(' ＋ 展示 1'):'')}</span>
    </div>
    <div class="promo">${offerCount?uiTemplate`${offerCount} 項優惠活動`:""}</div>

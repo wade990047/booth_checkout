@@ -87,24 +87,11 @@
 .catalog .product .promo:not(:empty){
  font-size:12px;color:color-mix(in srgb,var(--design-text) 80%,var(--design-accent))
 }
-/* The cord, eyelet and label rotate together. Never clip the amount. */
 .catalog .product .price{
- display:block;position:relative;max-width:100%;padding-left:23px;
- color:#412e15;line-height:1.25;white-space:normal;font-variant-numeric:tabular-nums;
- transform-origin:34px center;pointer-events:none
-}
-.catalog .product .price::after{
- content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
- width:40px;height:24px;background:url("twine.svg") center/contain no-repeat
-}
-.catalog .product .price > span{
- display:block;overflow-wrap:anywhere;padding:2px 9px 2px 21px;
- background:linear-gradient(110deg,#f9df99,#f4cb70);
- border-radius:0 5px 5px 0;clip-path:polygon(0 50%,11px 0,100% 0,100% 100%,11px 100%);
- box-shadow:inset 0 0 0 1px #c18c385c
+ max-width:100%;padding-block:2px;line-height:1.25;
+ font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere
 }
 .catalog .product .long-price{font-size:15px}
-.catalog .product.out .price{filter:grayscale(.8)}
 .catalog .product .selected .qty{
  gap:0;border-radius:10px;background:var(--design-secondary);
  box-shadow:inset 0 0 0 1px var(--line)
@@ -126,13 +113,10 @@
  /* Reclaim the gutters only when two cards plus their 10px gap need more room
     for three 44px quantity controls, e.g. with a non-overlay scrollbar. */
  .catalog > .grid{margin-inline:clamp(-8px,50% - 145px,0px)}
- .catalog .product .price{font-size:15px;padding-left:17px;transform-origin:26px center}
- .catalog .product .price::after{width:31px}
- .catalog .product .price > span{padding:3px 6px 3px 16px}
+ .catalog .product .price{font-size:15px;padding-block:3px}
  .catalog .product .long-price{font-size:14px}
 }
 @media(prefers-reduced-motion:no-preference){
- .catalog [data-motion="added"] .price{animation:tag-swing 350ms ease-in-out}
  .catalog [data-motion="added"] .sku,.catalog [data-motion="added"] .sku-index::after{
   animation:index-select 250ms ease-out
  }
@@ -142,11 +126,6 @@
  .catalog [data-motion="more"] .quantity-input,
  .catalog [data-motion="less"] .quantity-input{animation:quantity-step 180ms ease-out}
  .catalog [data-motion="less"] .quantity-input{--step-start:-4px}
-}
-@keyframes tag-swing{
- 0%,100%{transform:rotate(0)}
- 30%{transform:rotate(3deg)}
- 68%{transform:rotate(-1.5deg)}
 }
 @keyframes index-select{
  from{background-color:var(--index-light);color:#203e33}
