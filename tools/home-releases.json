@@ -1,5 +1,12 @@
 [
   {
+    "id": "home-screen-tour",
+    "status": "published",
+    "date": "2026-12-30",
+    "title": "首頁新增桌機與手機操作導覽",
+    "description": "六大功能配合新版介面更新說明。打開實際畫面即可切換裝置，逐頁查看購物袋、優惠試算、商品營收、場次比較與備份等操作。"
+  },
+  {
     "id": "counter-and-studio",
     "status": "published",
     "date": "2026-12-29",

@@ -3,61 +3,61 @@
 const features = {
   "shop": [
     "現場結帳",
-    "點選作品，核對應收。",
-    "從分類索引或搜尋找到作品，點圖片加入購物袋。商品名稱下方顯示定價，購物袋列出折扣與應收金額。",
+    "選好商品，核對應收。",
+    "用分類或搜尋找到作品，點商品圖加入購物袋。收據會列出數量、優惠和應收金額。",
     [
-      "一般庫存不足時提醒拿展示品",
-      "完成結帳後保留上一筆交易入口"
+      "輸入件數或用加減鍵調整",
+      "用到展示品時，購物袋會特別提醒"
     ],
     "請自行完成收款，再按結帳。小攤日常不會扣款或開立發票。"
   ],
   "inventory": [
     "商品與庫存",
-    "找出快賣完的作品。",
-    "用分類索引整理作品，依庫存狀態篩選商品，快速找到只剩展示品的款式。",
+    "哪些作品快賣完了？",
+    "篩選庫存狀態，再點一件商品查看一般剩餘與合計可售。暫停販售會保留商品卡，封存後則從結帳頁隱藏。",
     [
-      "分開顯示一般剩餘與合計可售",
-      "調整低庫存提醒門檻，批次管理展示品"
+      "批次切換展示品販售",
+      "替同一件作品設定多個分類"
     ],
     "新商品預設可販售一件展示品。若要保留樣品，請關閉「販售展示品」。同一件商品可屬於多個分類。"
   ],
   "promotions": [
     "優惠管理",
-    "開攤前，先試算一次。",
-    "用票券查看優惠條件，選擇商品、數量與優惠碼，預先核對客人實際要付的金額。",
+    "先試算，再開賣。",
+    "在看板上查看套組、滿額贈與訂單折抵。用試算挑選商品、數量和優惠碼，先核對折扣結果。",
     [
-      "支援組合價、滿額贈與第 n 件優惠",
-      "試算不影響購物袋、庫存或交易"
+      "設定每組搭配需要的件數",
+      "試算不會扣庫存或新增交易"
     ],
     "系統先計算商品優惠，再選擇適用的訂單優惠，最後折抵一組優惠碼。試算使用已儲存的規則。"
   ],
   "history": [
     "交易與報表",
-    "查一筆收據，看整場成果。",
-    "用圖表比較作品銷量與營收，從訂單清單打開收據，查看商品、折扣與備註。",
+    "看銷量，也能逐筆對帳。",
+    "從概覽比較各時段營收和商品銷量。需要對帳時，打開交易紀錄核對收據、折扣與備註。",
     [
-      "分開查看付費商品件數與贈送數量",
-      "查看營收排行、整批成本與回收率"
+      "作廢會保留原因並回補庫存",
+      "批量編輯整批成本，篩選已回本或未回本的商品"
     ],
     "商品營收只計入篩選商品。交易紀錄顯示符合條件的完整訂單。整批成本不按日期分攤。"
   ],
   "events": [
     "活動歷程",
-    "每一場市集，都有自己的紀錄。",
-    "替場次加上橫幅、地點和攤位編號。預覽過去的成績，回到結帳時仍然記在原本場次。",
+    "換場出攤，舊帳照樣留著。",
+    "按年份回看每一場的營收、成本與利潤。勾選幾場活動，就能比較銷量與收益。",
     [
-      "各場商品、優惠、交易與成本分開保存",
-      "複製剩餘庫存和優惠，準備下一場"
+      "複製剩餘庫存與優惠，不帶入舊交易",
+      "預覽其他場次不會切換記帳對象"
     ],
     "按「設為目前場次」才會切換記帳。建立場次會直接進入新場次。試用模式不讀取正式活動。"
   ],
   "design": [
     "設定",
-    "留住你的攤位風格。",
-    "調整品牌名稱、色彩與圖示。從「資料與備份」匯出全部場次，帶到另一部裝置。",
+    "讓小攤換上你的配色。",
+    "從五款風格開始，分別微調棚架、選單、收據與圖表。各場次共用外觀，不必每次重新設定。",
     [
-      "支援繁中、English、日本語",
-      "匯出包含活動橫幅與共用外觀"
+      "切換操作語言、自訂圖示與按鈕文字",
+      "匯入前核對資料筆數，或先到使用說明練習結帳"
     ],
     "各場次共用外觀。資料保存在目前瀏覽器，匯入備份會取代所有活動，請先匯出備份。"
   ]
@@ -153,23 +153,76 @@ function imageMode(original) {
 function loadDialogImage() {dialogError.hidden=true;dialogImage.hidden=false;dialogImage.src=imageSource;}
 dialogImage.addEventListener('error', () => {dialogImage.hidden=true;dialogError.hidden=false;});
 dialogImage.addEventListener('load', () => {dialogError.hidden=true;dialogImage.hidden=false;});
-document.querySelectorAll('[data-image]').forEach(link => link.addEventListener('click', event => {
+const screens = [
+  ['shop','現場結帳','點商品圖加入購物袋。調整件數後，應收金額會跟著更新。'],
+  ['bag','購物袋','展開購物袋，核對優惠與應收。自行收款後才按結帳。'],
+  ['inventory','商品清單','依分類或庫存狀態篩選，再查看單品庫存與展示品設定。'],
+  ['stock','販售狀態','暫停販售會保留商品卡，封存則會隱藏商品卡。兩者都會保留庫存與交易。'],
+  ['categories','分類管理','修改分類名稱、編號和顯示設定，確認後一起儲存。'],
+  ['promotions','自動優惠','選擇一張活動卡，查看適用商品、門檻與折扣。'],
+  ['codes','優惠碼','設定折抵金額或百分比，結帳時輸入代碼套用。'],
+  ['test','優惠試算','輸入三張明信片，先看看折扣後的應收金額。試算不會產生交易。'],
+  ['history','交易概覽','選擇期間查看每小時的營收，再比較不同商品的銷量。'],
+  ['sales','商品銷量','選擇分類或指定幾件商品，比較各款銷量。圓環圖與長條圖可以互相切換。'],
+  ['orders','交易紀錄','選擇一筆訂單核對收據。若需作廢，填入原因後再確認。'],
+  ['revenue','商品營收','填入每款商品的整批印製成本，再看單品利潤與回本進度。'],
+  ['events','活動歷程','選擇場次預覽成績。按「設為目前場次」才會切換記帳對象。'],
+  ['compare','歷史場次比較','勾選想比較的場次，並排核對營收、成本和利潤。'],
+  ['design','基本設定','切換介面語言，修改攤位名稱和副標。設定會套用到所有場次。'],
+  ['look','外觀設計','先挑一款風格，再微調攤棚、按鈕、收據與圖表的顏色。'],
+  ['labels','圖示與文字','自訂選單名稱與按鈕文字，也能上傳自己的圖示。'],
+  ['backup','資料與備份','匯出完整備份。匯入會取代所有場次，請先核對資料。'],
+  ['help','使用說明','跟著練習熟悉結帳流程，或用關鍵字搜尋常見問題。']
+];
+const choice = document.querySelector('#screen-choice');
+const device = document.querySelector('#screen-device');
+function showScreen(key) {
+  const phone = device.value === 'mobile';
+  const list = screens.filter(([id]) => phone || id !== 'bag');
+  const index = Math.max(0,list.findIndex(([id]) => id === key));
+  const [id,title,tip] = list[index];
+  choice.replaceChildren(...list.map(([value,name]) => new Option(name,value)));
+  choice.value = id;
+  document.querySelector('#image-title').textContent = '實際畫面 · 範例資料';
+  document.querySelector('#screen-tip').textContent = tip;
+  document.querySelector('#screen-count').textContent = (index+1)+' / '+list.length;
+  imageSource = 'assets/'+id+(phone?'-mobile':'')+'.webp';
+  dialogImage.alt = title+' · '+device.selectedOptions[0].text+'實際操作畫面，範例資料';
+  dialogImage.width = phone?390:1440;
+  dialogImage.height = phone?844:940;
+  imageMode(false);
+  loadDialogImage();
+}
+function stepScreen(delta) {
+  const n = choice.length;
+  showScreen(choice.options[(choice.selectedIndex+delta+n)%n].value);
+}
+document.querySelector('#prev-screen').onclick = () => stepScreen(-1);
+document.querySelector('#next-screen').onclick = () => stepScreen(1);
+choice.onchange = device.onchange = () => showScreen(choice.value);
+dialog.addEventListener('keydown',event => {
+  if(event.target.matches('select,.dialog-scroll') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if(event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    stepScreen(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+document.querySelector('#feature-zoom').addEventListener('click', event => {
   if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault(); trigger=link;
-  imageSource='assets/'+link.dataset.image+'.webp';
-  dialogImage.alt=link.dataset.caption+'完整實際截圖，範例資料';
-  document.querySelector('#image-title').textContent=link.dataset.caption+' · 範例資料';
-  const demo=link.dataset.demo==='true';
-  document.querySelector('#demo-steps').hidden=!demo;document.querySelector('#demo-note').hidden=!demo;
-  imageMode(false);loadDialogImage();dialog.showModal();closeButton.focus();
-}));
+  event.preventDefault();
+  trigger = event.currentTarget;
+  device.value = mobile.matches ? 'mobile' : 'desktop';
+  showScreen(selected);
+  dialog.showModal();
+  closeButton.focus();
+});
 sizeButton.addEventListener('click',()=>imageMode(!originalSize));
 document.querySelector('#retry-image').addEventListener('click',loadDialogImage);
 closeButton.addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>trigger?.focus({preventScroll:true}));
 dialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
-  const focusable=[...dialog.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(el=>!el.closest('[hidden]'));
+  const focusable=[...dialog.querySelectorAll('a[href],select,button:not([disabled]),[tabindex="0"]')].filter(el=>!el.closest('[hidden]'));
   const first=focusable[0],last=focusable[focusable.length-1];
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}

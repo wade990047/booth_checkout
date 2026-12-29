@@ -16,7 +16,8 @@ for(const file of walk(root)){
  if(file.endsWith('.js'))new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
  if(!file.endsWith('.html'))continue;
  const html=fs.readFileSync(file,'utf8');
- for(const [,url] of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
+ for(const [,canonical,url] of html.matchAll(/(<link rel="canonical" )?(?:src|href)="([^"#]+)"/g)){
+  if(canonical && url.startsWith('https://'))continue;
   const [relative]=url.split(/[?#]/,1);
   if(!fs.existsSync(path.resolve(path.dirname(file),relative)))throw Error('Missing '+url+' in '+file);
  }

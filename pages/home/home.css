@@ -55,3 +55,25 @@
 html{scrollbar-gutter:auto}
 *::-webkit-scrollbar{width:0}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:none}}
+
+/* The tour uses local captures only, never the visitor's POS data. */
+#image-dialog[open]{width:min(1180px,96vw);height:94dvh;gap:10px;overflow:auto}
+.screen-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.screen-controls select,.screen-footer button{min-width:0;min-height:44px;font:inherit;font-weight:600;color:var(--ink);border:1px solid #91ae9e;border-radius:9px;padding:6px 12px;background:white}
+.screen-controls select{width:100%}
+.screen-footer{display:flex;align-items:center;justify-content:center;gap:20px}
+.screen-footer span{font-variant-numeric:tabular-nums;min-width:4em;text-align:center}
+.screen-footer button:hover{background:#e3f1e9}
+#image-dialog #screen-tip{margin:0;font-size:16px;line-height:1.6;text-wrap:pretty}
+#image-dialog .dialog-scroll{flex:1 0 170px;height:auto;background:#e8efe9;border:1px solid #d2ded5;border-radius:10px}
+#image-dialog.original-size .dialog-scroll>img{width:auto;height:auto;max-width:none;max-height:none}
+#image-mode-note{text-align:center;color:#455e52}
+@media(max-width:760px){
+  #image-dialog[open]{padding:12px;gap:8px}
+  #image-dialog .dialog-header{flex-direction:row;align-items:center;flex-wrap:wrap}
+  #image-dialog .dialog-actions{width:auto;gap:6px}
+  #image-dialog .dialog-header button,.screen-controls select,.screen-footer button{font-size:14px;padding-inline:8px}
+  #image-dialog .dialog-header h2{font-size:16px}
+  #image-dialog #screen-tip{font-size:14px;min-height:3.2em}
+  .screen-footer{gap:10px}
+}
