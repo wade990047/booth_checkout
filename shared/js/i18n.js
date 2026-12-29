@@ -2387,6 +2387,18 @@ Object.assign(uiDictionary,{
   "All stock states",
   "すべての在庫状態"
  ],
+ "同商品擇最優惠活動，再套用訂單折抵與優惠碼。":["The best offer per item applies before order discounts and coupons.","商品ごとに最もお得な割引を適用し、注文割引とクーポンを適用します。"],
+ "達成條件":["Requirements","適用条件"],"套用規則":["Limits","適用ルール"],"滿額贈品":["Free gifts","購入特典"],"訂單折抵":["Order discounts","注文割引"],
+ "期間營收":["Period revenue","期間売上"],"平均客單價":["Average order value","平均注文額"],
+ "各時段營收":["Revenue by hour","時間帯別売上"],"最近交易":["Recent orders","直近の取引"],"查看全部":["View all","すべて表示"],
+ "篩選總額":["Filtered total","抽出合計"],"交易明細":["Order details","取引明細"]," 筆 · ":[" orders · ","件 · "],
+ "批量編輯成本":["Edit costs in bulk","原価を一括編集"],"返回回本進度":["Back to cost recovery","回収状況に戻る"],
+ "已儲存成本":["Saved cost","保存済み原価"],"距回本還差":["Still needed","回収まで残り"],"已回本":["Cost recovered","回収済み"],"尚未回本":["Below break-even","未回収"],"單品利潤":["Product profit","商品別利益"],"成本留白視為 0。":["Blank costs count as zero. ","空欄の原価は0として扱います。"],
+ "成本與折扣計算說明":["Cost and discount calculations","原価と割引の計算方法"],"儲存後更新利潤與回收率。":["Save to update profit and cost recovery.","保存すると利益と回収率が更新されます。"],
+ "篩選回本狀態":["Filter by cost recovery","回収状況で絞り込む"],"未回本":["Below break-even","未回収"],"全部":["All","すべて"],
+ "低庫存與售罄":["Low or sold out","在庫僅少・完売"],
+ "勾選商品即可批量管理":["Select items for bulk actions","商品を選択して一括管理"],
+ "可售 ":["Available ","販売可能 "],
  "低庫存上限": [
   "Low stock at or below",
   "在庫警告の上限"
@@ -2481,6 +2493,161 @@ Object.assign(uiDictionary,{
  '以商品優惠後單價大於零計算，不含訂單與優惠碼折抵。':['Positive item prices after item discounts, before order and code discounts.','商品割引後の単価が正のものを集計します。注文割引とコードの適用前です。'],
  '帳本較大，請先備份並留意瀏覽器儲存空間。':['Large ledger. Back up now and check browser storage.','帳簿の容量が大きくなっています。バックアップし空き容量を確認してください。'],
  '篩選會同步更新上方金額；多分類商品只計算一次。印製成本為整批總成本，修改後按儲存。販售單價列出歷史交易原價，未售出則顯示目前定價。':['Filters update totals. Products count once across categories. Save changes to batch costs. Prices show historical list prices or the current price for unsold items.','条件に応じて合計が変わり、複数カテゴリの商品も一度だけ集計します。総原価の変更後は保存してください。価格は過去の定価、未販売なら現在の定価です。']
+});
+Object.assign(uiDictionary,{
+ "販售中": [
+  "On sale",
+  "販売中"
+ ],
+ "暫停販售": [
+  "Paused",
+  "販売停止"
+ ],
+ "已封存": [
+  "Archived",
+  "保管済み"
+ ],
+ "封存商品": [
+  "Archive",
+  "保管する"
+ ],
+ "販售狀態": [
+  "Sale status",
+  "販売状態"
+ ],
+ "暫停販售會保留商品卡。封存會從結帳頁隱藏，庫存與交易仍保留。": [
+  "Paused items stay visible. Archived items leave the counter. Both keep stock and sales history.",
+  "販売停止中は商品を表示し、保管すると非表示になります。在庫と取引履歴は保持されます。"
+ ],
+ "作廢訂單": [
+  "Void order",
+  "注文を無効化"
+ ],
+ "保留原單及原因，返還庫存並扣除本筆營收。作廢後無法復原。": [
+  "Keeps the original receipt and reason, restores stock and reverses revenue. This cannot be undone.",
+  "元の注文と理由を保存し、在庫を戻して売上から除きます。取り消せません。"
+ ],
+ "作廢原因": [
+  "Reason for voiding",
+  "無効化の理由"
+ ],
+ "確認作廢": [
+  "Confirm void",
+  "無効化を確定"
+ ],
+ "已作廢並返還庫存": [
+  "Order voided and stock restored",
+  "注文を無効化し、在庫を戻しました"
+ ],
+ "已作廢": [
+  "Voided",
+  "無効"
+ ],
+ "作廢紀錄": [
+  "Voided orders",
+  "無効化履歴"
+ ],
+ "歷史場次比較": [
+  "Compare events",
+  "イベント比較"
+ ],
+ "勾選場次比較整場表現，銷量包含贈品。": [
+  "Select events to compare. Units include gifts.",
+  "比較するイベントを選択。数量には特典も含みます。"
+ ],
+ "請選擇場次": [
+  "Select an event",
+  "イベントを選択"
+ ],
+ "基本設定": [
+  "General",
+  "基本設定"
+ ],
+ "外觀設計": [
+  "Appearance",
+  "外観"
+ ],
+ "圖示與文字": [
+  "Icons & text",
+  "アイコンと文字"
+ ],
+ "選單與頁面名稱": [
+  "Menu and page names",
+  "メニューとページ名"
+ ],
+ "攤位名稱": [
+  "Booth name",
+  "店舗名"
+ ],
+ "森林市集": [
+  "Forest market",
+  "森の市"
+ ],
+ "奶油紙張": [
+  "Cream paper",
+  "クリーム紙"
+ ],
+ "櫻花手帳": [
+  "Cherry journal",
+  "桜手帳"
+ ],
+ "海鹽藍": [
+  "Sea salt",
+  "海の青"
+ ],
+ "可可商店": [
+  "Cocoa shop",
+  "ココア店"
+ ],
+ "未儲存，請檢查資料後再試。": [
+  "Not saved. Check the details and retry.",
+  "未保存です。内容を確認してください。"
+ ]
+});
+uiDictionary['含作廢紀錄，已作廢的商品不會再次回補。']=['Includes voided orders. Their stock will not be restored again.','無効化履歴も含みます。無効化済みの在庫は再度戻しません。'];
+uiDictionary['購物袋商品清單']=['Shopping bag items','カートの商品一覧'];
+Object.assign(uiDictionary,{
+ '資料總覽':['Data overview','データ概要'],'備份包含所有場次、圖片與共用設計。':['Includes every event, images and shared design.','全イベント、画像、共通デザインを含みます。'],
+ '選擇檔案':['Select file','ファイル選択'],'核對內容':['Review','内容確認'],'確認還原':['Restore','復元'],
+ '或將 JSON 備份檔拖放至此':['Or drop a JSON backup here','JSON ファイルをここにドロップ'],
+ '商品總數':['Products','商品総数'],'交易總數':['Transactions','取引総数'],'試用範例':['Sample data','サンプルデータ']
+});
+Object.assign(uiDictionary,{
+ '導覽與攤棚':["Navigation and awning","メニューとひさし"],
+ '棚架條紋':["Awning stripes","ひさしの縞"],
+ '棚架淺色條紋':["Light stripes","明るい縞"],
+ '攤棚圖示背景':["Stall icon background","お店アイコン背景"],
+ '攤棚圖示線條':["Stall icon lines","お店アイコン線"],
+ '功能列底色':["Navigation background","メニュー背景"],
+ '選單按鈕':["Menu buttons","メニューボタン"],
+ '選單文字與圖示':["Menu text and icons","文字とアイコン"],
+ '目前頁面按鈕':["Active button","選択中のボタン"],
+ '目前頁面文字':["Active text","選択中の文字"],
+ '購物袋與明細':["Bag and receipts","バッグと明細"],
+ '收據底色':["Receipt paper","レシート背景"],
+ '收據文字':["Receipt text","レシート文字"],
+ '收據分隔線':["Receipt dividers","レシート区切り線"],
+ '管理頁與活動歷程':["Management and events","管理とイベント"],
+ '資訊區底色':["Info background","情報欄背景"],
+ '資訊區文字':["Info text","情報欄文字"],
+ '選取列底色':["Selected row","選択行の背景"],
+ '選取列文字':["Selected text","選択行の文字"],
+ '場次日期與標籤':["Event dates and badges","イベント日付とラベル"],
+ '日期與標籤文字':["Date and badge text","日付とラベルの文字"],
+ '場次統計底色':["Event summary","イベント集計"],
+ '優惠活動選取色':["Selected offer","選択中の特典"],
+ '優惠活動選取文字':["Selected offer text","選択中の特典文字"],
+ '統計與報表':["Analytics and reports","統計とレポート"],
+ '統計區底色':["Report background","集計欄背景"],
+ '統計區文字':["Report text","集計欄文字"],
+ '重點數字與尖峰時段':["Key figures and peak hour","強調数字とピーク時間"],
+ '時段長條':["Hourly bars","時間帯別の棒"],
+ '圖表色 1':["Chart 1","グラフ 1"],
+ '圖表色 2':["Chart 2","グラフ 2"],
+ '圖表色 3':["Chart 3","グラフ 3"],
+ '圖表色 4':["Chart 4","グラフ 4"],
+ '圖表色 5':["Chart 5","グラフ 5"],
+ '圖表色 6':["Chart 6","グラフ 6"]
 });
 const uiPattern=new RegExp(Object.keys(uiDictionary).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&')).join('|'),'g');
 function ui(text,language=currentLanguage()){

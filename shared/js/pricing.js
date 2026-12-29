@@ -8,7 +8,7 @@ function stockSnapshot(data){
   return [p.id,{sold:qty,remaining,available:availableFromRemaining(p,remaining)}];
  }));
 }
-function availableFromRemaining(p,n){return Math.max(0,n+Number(sellsDisplay(p)))}
+function availableFromRemaining(p,n){return ['paused','archived'].includes(p.saleState)?0:Math.max(0,n+Number(sellsDisplay(p)))}
 function sold(db,id){return db.transactions.reduce((s,t)=>s+t.items.filter(i=>i.id===id).reduce((a,i)=>a+i.qty,0),0)}
 function stock(db,p){return p.initial-sold(db,p.id)}
 // Display items are allowed by default; explicit opt-out is preserved.
@@ -76,7 +76,7 @@ function priceCart(db,cart,code='',qualificationCart=cart){
  result.items=allocateTransactionRevenue(result,db).map(i=>({...i,categories:[...productCategories(db.products.find(p=>p.id===i.id))]}));
  return result;
 }
-function nextNumber(db){return Math.max(0,...db.transactions.map(t=>t.number))+1}
+function nextNumber(db){return Math.max(0,...db.transactions.map(t=>t.number),...(db.voids||[]).map(v=>v.order.number))+1}
 function validPromotions(d){
  if(d.promotions===undefined)return true;if(!Array.isArray(d.promotions))return false;
  const ids=new Set(),positive=n=>Number.isSafeInteger(n)&&n>0,nonnegative=n=>Number.isSafeInteger(n)&&n>=0;

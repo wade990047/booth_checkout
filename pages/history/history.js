@@ -1,14 +1,14 @@
 // pages/history/history.js
 
 let selectedReceipt=null;
-function receiptHTML(t){
- const lines=sortProductItems(t.items).map(i=>`<div class="receipt-line">
+function receiptHTML(t,voided=false,panel=false){
+ const lines=panel?[]:sortProductItems(t.items).map(i=>`<div class="receipt-line">
   <span>${esc(i.sku)}　${esc(i.name)} × ${i.qty}</span>
   <strong>${money(i.total)}</strong>
   <span class="receipt-unit">${itemPriceText(i)}</span>
  </div>`);
  return uiTemplate`<article class="transaction receipt-paper">
-  <div class="row"><strong>#${String(t.number).padStart(4,'0')}</strong><span>${dateText(t.date)}</span></div>
+  <div class="row">${panel?'':`<strong>#${String(t.number).padStart(4,'0')}</strong>`}<span>${dateText(t.date)}</span></div>
   <div class="details">
    ${lines.join('')}
    ${t.offers.map(o=>uiTemplate`<div>✦ ${esc(o.name)}：折抵 ${money(o.saving)}</div>`).join('')}
@@ -16,22 +16,36 @@ function receiptHTML(t){
    <div class="row receipt-sum"><strong>整單金額</strong><strong>${money(t.total)}</strong></div>
   </div>
   <div class="transaction-note"><strong>訂單備註</strong><div class="note-text">${t.note?esc(t.note):ui('尚未填寫備註')}</div></div>
-  <div class="row"><button data-action="editTxNote" data-id="${esc(t.id)}">編輯備註</button>
-   <button class="danger icon" data-action="deleteTx" data-id="${esc(t.id)}">刪除並返還庫存</button></div>
+  ${voided?'':uiTemplate`<div class="row receipt-actions"><button data-op="void" data-id="${esc(t.id)}">作廢訂單</button><button data-action="editTxNote" data-id="${esc(t.id)}">編輯備註</button>
+   <button class="danger icon" data-action="deleteTx" data-id="${esc(t.id)}">刪除並返還庫存</button></div>`}
  </article>`;
+}
+function receiptPanel(t){
+ const catalog=new Map(db.products.map(p=>[p.id,p]));
+ return uiTemplate`<div class="inspect-head"><div>交易明細<h2>#${String(t.number).padStart(4,'0')}</h2></div><strong>${money(t.total)}</strong></div>
+ ${sortProductItems(t.items).map(i=>`<div class="inspect-line">${catalog.get(i.id)?.image?`<img alt="" loading="lazy" src="${esc(catalog.get(i.id).image)}">`:'<span aria-hidden="true"></span>'}
+ <span>${esc(i.sku)}　${esc(i.name)} × ${i.qty}<small>${itemPriceText(i)}</small></span><b>${money(i.total)}</b></div>`).join('')}
+ ${receiptHTML(t,false,true)}`;
 }
 function receiptList(orders){
  if(!orders.length)return '';
- const current=orders.find(t=>t.id===selectedReceipt)||orders.at(-1);
- const buttons=[...orders].reverse().map(t=>`<button data-receipt="${esc(t.id)}" aria-pressed="${current===t}">
-  <span class="row"><b>#${String(t.number).padStart(4,'0')}</b>${money(t.total)}</span>
-  <small>${dateText(t.date)}</small><span>${esc(t.items[0]?.name)} × ${t.items[0]?.qty}${t.items.length>1?' …':''}</span>
-  ${t.note?`<small>${esc(t.note)}</small>`:''}</button>`).join('');
- return `<div class="receipt-book"><div class="receipt-index">${buttons}</div>
- <div class="receipt-detail" tabindex="-1">${receiptHTML(current)}</div></div>`;
+ const sorted=[...orders].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||b.number-a.number);
+ const current=sorted.find(t=>t.id===selectedReceipt)||sorted[0];
+ const groups=new Map();
+ for(const order of sorted){
+  const date=dateText(order.date),key=date.slice(0,13)+':00';
+  if(!groups.has(key))groups.set(key,{buttons:[],total:0});
+  const group=groups.get(key);
+  group.total+=order.total;
+  group.buttons.push(uiTemplate`<button data-receipt="${esc(order.id)}" aria-pressed="${order===current}" aria-controls="orderDetail">
+   <time>${date.slice(-5)}</time><span><b>#${String(order.number).padStart(4,'0')}</b>　${order.items.reduce((s,i)=>s+i.qty,0)} 件${order.note?`<small>${esc(order.note)}</small>`:''}</span>
+   <strong>${money(order.total)}</strong></button>`);
+ }
+ const timeline=[...groups].map(([key,g])=>uiTemplate`<div class="hour"><b>${key}</b><small>${g.buttons.length} 筆 · ${money(g.total)}</small></div>${g.buttons.join('')}`).join('');
+ return `<div class="journal"><div class="trail">${timeline}</div><div class="inspect receipt-detail" id="orderDetail" tabindex="-1">${receiptPanel(current)}</div></div>`;
 }
 function bindReceipts(){
- const list=$('.receipt-index');
+ const list=$('.journal .trail');
  if(!list)return;
  list.onclick=e=>{
   const button=e.target.closest('[data-receipt]');
@@ -42,19 +56,20 @@ function bindReceipts(){
   list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
   button.setAttribute('aria-pressed','true');
   const panel=$('.receipt-detail');
-  panel.innerHTML=receiptHTML(t);
+  panel.innerHTML=receiptPanel(t);
   panel.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action,b.dataset.id));
   applyButtonDesign(panel);slidePanel(panel);
-  if(innerWidth<=800){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'})}
+  if(innerWidth<=850){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'})}
  };
 }
-function historyHTML(){const orders=periodOrders().filter(t=>[String(t.number).padStart(4,"0"),t.note,...t.items.flatMap(i=>[i.name,i.sku])].join(" ").toLowerCase().includes(orderSearch.trim().replace(/^#/,"").toLowerCase()));return uiTemplate`<section class="view">${periodHTML()}<div class="stats"><div class="stat"><span class="sub">符合條件的整單金額</span><strong>${money(orders.reduce((s,t)=>s+t.total,0))}</strong></div><div class="stat"><span class="sub">交易筆數</span><strong>${orders.length}</strong></div><div class="stat"><span class="sub">售出件數</span><strong>${orders.reduce((s,t)=>s+t.items.reduce((a,i)=>a+i.qty,0),0)}</strong></div></div>${receiptList(orders)||ui('<p class="empty">沒有符合的交易</p>')}<p class="sub">刪除交易會返還庫存。下一筆編號為目前最大編號 + 1；既有交易編號保持不變。</p><details class="danger-zone"><summary>本場全部交易 · ${db.transactions.length} 筆交易</summary><button class="danger" data-action="deleteAllTx" ${db.transactions.length?"":"disabled"}>刪除所有紀錄</button></details></section>`}
+function historyHTML(){const recordCount=db.transactions.length+(db.voids?.length||0);const orders=periodOrders().filter(t=>[String(t.number).padStart(4,"0"),t.note,...t.items.flatMap(i=>[i.name,i.sku])].join(" ").toLowerCase().includes(orderSearch.trim().replace(/^#/,"").toLowerCase()));return uiTemplate`<section class="view records">${periodHTML()}${voidList()}<div class="stats"><div class="stat"><span class="sub">篩選總額</span><strong>${money(orders.reduce((s,t)=>s+t.total,0))}</strong></div><div class="stat"><span class="sub">交易筆數</span><strong>${orders.length}</strong></div><div class="stat"><span class="sub">售出件數</span><strong>${orders.reduce((s,t)=>s+t.items.reduce((a,i)=>a+i.qty,0),0)}</strong></div></div>${receiptList(orders)||ui('<p class="empty">沒有符合的交易</p>')}<p class="sub">刪除交易會返還庫存。下一筆編號為目前最大編號 + 1；既有交易編號保持不變。</p><details class="danger-zone"><summary>本場全部交易 · ${recordCount} 筆交易</summary><button class="danger" data-action="deleteAllTx" ${recordCount?"":"disabled"}>刪除所有紀錄</button></details></section>`}
 
 function confirmDeleteAllTransactions(){
- if(!db.transactions.length)return;
- confirmDialog(ui('刪除所有交易紀錄？（1/2）'),uiTemplate`目前共有 ${db.transactions.length} 筆交易。刪除後會返還所有商品庫存，建議先匯出備份。`,()=>{
+ const count=db.transactions.length+(db.voids?.length||0);
+ if(!count)return;
+ confirmDialog(ui('刪除所有交易紀錄？（1/2）'),uiTemplate`目前共有 ${count} 筆交易。${db.voids?.length?ui("含作廢紀錄，已作廢的商品不會再次回補。"):""}刪除後會返還所有商品庫存，建議先匯出備份。`,()=>{
   confirmDialog(ui('最後確認：永久刪除全部交易（2/2）'),ui('此操作無法直接復原。所有交易明細將移除、庫存返還，下一筆交易編號從 1 開始。'),()=>{
-   const next=structuredClone(db);next.transactions=[];if(persist(next)){render();toast(ui('所有交易已刪除，庫存已返還'))}
+   const next=structuredClone(db);next.transactions=[];delete next.voids;if(persist(next)){render();toast(ui('所有交易已刪除，庫存已返還'))}
   });
  });
 }
@@ -126,6 +141,34 @@ function salesRows(data,orders,category,ids,metric='all'){
   .map(p=>({id:p.id,sku:p.sku,name:p.name,qty:counts.get(p.id)||0}))
   .sort((a,b)=>b.qty-a.qty);
 }
+// Period totals cover the whole event selection. Product filters only affect the plot below.
+function periodSummaryHTML(orders){
+ let amount=0,count=0;
+ const hours=new Map();
+ for(const order of orders){
+  amount+=order.total;
+  for(const item of order.items)count+=item.qty;
+  const hour=new Date(order.date).getHours();
+  hours.set(hour,(hours.get(hour)||0)+order.total);
+ }
+ const summary=[['期間營收',money(amount)],['交易筆數',orders.length.toLocaleString()],['售出件數',count.toLocaleString()],['平均客單價',money(orders.length?Math.round(amount/orders.length):0)]];
+ const peak=Math.max(...hours.values(),1);
+ const bars=[...hours].sort(([a],[b])=>a-b).map(([hour,value])=>
+  `<div><b>${value.toLocaleString()}</b><i class="${value===peak?'best':''}" style="height:${value/peak*122}px"></i>${String(hour).padStart(2,'0')}:00</div>`).join('');
+ const recent=[...orders].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||b.number-a.number).slice(0,4);
+ const multipleDays=recent.some(t=>localDay(t.date)!==localDay(recent[0].date));
+ const receipts=recent.map(t=>{
+  const time=new Date(t.date).toTimeString().slice(0,5);
+  return `<div><b>#${String(t.number).padStart(4,'0')}</b><span>${multipleDays?localDay(t.date).slice(5)+' ':''}${time}</span><b>${money(t.total)}</b></div>`;
+ }).join('');
+ const empty=ui('沒有符合的交易');
+ return uiTemplate`<div class="period-summary">
+  <div class="kpis">${summary.map(([label,value])=>`<div>${ui(label)}<b>${value}</b></div>`).join('')}</div>
+  <div class="split"><article class="peak"><div class="cap"><h2>各時段營收</h2><b>${money(amount)}</b></div>
+   ${bars?`<div class="hours" tabindex="0" role="group" aria-label="${ui('各時段營收')}">${bars}</div>`:`<p>${empty}</p>`}
+  </article><article class="recent"><div class="cap"><h2>最近交易</h2><button id="allReceipts">查看全部 →</button></div>${receipts||`<p>${empty}</p>`}</article></div>
+ </div>`;
+}
 function salesOverviewHTML(){
  const view=salesView;
  if(view.event!==eventBook.active){
@@ -135,6 +178,14 @@ function salesOverviewHTML(){
  for(const id of view.ids)if(!ids.has(id))view.ids.delete(id);
  if(!db.categories.includes(view.category))view.category='';
  const orders=periodOrders();
+ return uiTemplate`<section class="view sales-overview">
+  ${periodHTML(false)}
+  ${periodSummaryHTML(orders)}
+  ${salesCardHTML(orders)}
+ </section>`;
+}
+function salesCardHTML(orders){
+ const view=salesView;
  const rows=salesRows(db,orders,view.category,view.ids,view.metric);
  const shown=new Set(rows.map(r=>r.id));
  let unknown=0;
@@ -147,8 +198,7 @@ function salesOverviewHTML(){
  const formatted=n=>view.metric==='revenue'?money(n):n.toLocaleString();
  const total=rows.reduce((sum,p)=>sum+p.qty,0);
  const ring=view.chart==='ring';
- const palette=['#246653','#d19234','#527cac','#b2584c','#8772aa','#499a94','#986439','#bb658c'];
- const color=i=>palette[i]||`hsl(${(i*137.508)%360} 44% 43%)`;
+ const color=chartSeriesColor;
  let sum=0;
  const stops=rows.filter(p=>p.qty).map((p,i)=>{
   const start=sum;sum+=p.qty;
@@ -164,9 +214,7 @@ function salesOverviewHTML(){
    <strong>${formatted(p.qty)}</strong><span class="sales-share">${share}</span>
   </li>`;
  }).join('');
- return uiTemplate`<section class="view sales-overview">
-  ${periodHTML(false)}
-  <article class="sales-card">
+ return uiTemplate`<article class="sales-card">
    <div class="sales-controls">
     <label>統計項目<select id="salesMetric">${Object.entries(metrics).map(([key,name])=>`<option value="${key}" ${view.metric===key?'selected':''}>${ui(name)}</option>`).join('')}</select></label>
     <label>商品分類<select id="salesCategory">
@@ -180,8 +228,8 @@ function salesOverviewHTML(){
    <div class="sales-heading">
     <div aria-live="polite"><h2>${ui(view.metric==="revenue"?"商品營收":"商品銷量")}</h2><span>${quantity} <b id="salesTotal">${formatted(total)}</b></span></div>
     <div class="sales-types" role="group" aria-label="圖表類型">
-     <button data-chart="bar" aria-pressed="${!ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16V9m6 7V3m6 13v-5"/></svg>長條圖</button>
      <button data-chart="ring" aria-pressed="${ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3v7l6 3"/></svg>圓環圖</button>
+     <button data-chart="bar" aria-pressed="${!ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16V9m6 7V3m6 13v-5"/></svg>長條圖</button>
     </div>
    </div>
    ${!rows.length?ui('<p class="sales-empty">沒有符合的商品</p>'):!total?ui('<p class="sales-empty">所選期間沒有銷量</p>'):''}
@@ -191,8 +239,7 @@ function salesOverviewHTML(){
    </div>
    <p class="sales-note">${ui(view.metric==='all'?'含贈品，佔比依目前顯示的商品計算。':view.metric==='paid'?'以商品優惠後單價大於零計算，不含訂單與優惠碼折抵。':'佔比依目前顯示的商品計算。')}</p>
    ${unknown?uiTemplate`<p class="notice">未能辨識贈品的舊交易已排除 · ${unknown} 件</p>`:''}
-  </article>
- </section>`;
+  </article>`;
 }
 // The visible counter follows the same eased timeline as the ring.
 // The accessible total stays final, so screen readers don't announce every frame.
@@ -221,12 +268,23 @@ function countRingSales(ring,total){
  requestAnimationFrame(tick);
 }
 function bindSalesOverview(){
+ $('#allReceipts').onclick=()=>{
+  orderSearch='';selectedReceipt=null;
+  requestPageChange('history','');
+ };
+ bindSalesCard();
+}
+function bindSalesCard(){
  const ring=$('.sales-ring');
  if(ring&&salesView.metric!=='revenue')countRingSales(ring,Number(ring.dataset.total));
  const view=salesView;
  function update(selector,from){
   const y=window.scrollY;
-  render();window.scrollTo(0,y);
+  // Keep the period summary mounted so its hourly bars and scroll position stay intact.
+  $('.sales-card').outerHTML=salesCardHTML(periodOrders());
+  bindSalesCard();
+  applyButtonDesign($('.sales-card'));
+  window.scrollTo(0,y);
   slidePanel($('.sales-plot'),'X',10*slideSelection(from));
   $(selector)?.focus({preventScroll:true});
  }
@@ -262,4 +320,10 @@ function bindSalesOverview(){
   apply.onclick=()=>{view.ids=selected;closeModal();update('#salesPick')};
   search();refresh();
  };
+}
+
+function voidList(){
+ if(!db.voids?.length)return '';
+ return uiTemplate`<details class="voids"><summary>作廢紀錄 (${db.voids.length})</summary>
+ ${[...db.voids].reverse().map(v=>`<article><p><b>${ui('已作廢')} · ${dateText(v.date)}</b>　${esc(v.reason)}</p>${receiptHTML(v.order,true)}</article>`).join('')}</details>`;
 }

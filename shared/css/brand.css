@@ -297,7 +297,7 @@
 .quick-guide li::before{content:counter(list-item);position:absolute;inset-inline-start:0;top:0;background:var(--green);color:white;border-radius:50%;width:28px;line-height:28px;text-align:center;font-weight:700;font-size:14px}
 .quick-guide strong{font-size:16px}
 .quick-guide p{margin:4px 0 0;text-wrap:pretty}
-.quick-guide .guide-reminder{margin-top:22px;padding:12px 16px;border-inline-start:3px solid var(--green);background:#f1f6f3;color:#24473b;border-radius:0 8px 8px 0}
+.quick-guide .guide-reminder{margin-top:22px;padding:12px 16px;border-inline-start:3px solid var(--green);background:var(--design-panel,#f1f6f3);color:var(--design-text,#24473b);border-radius:0 8px 8px 0}
 .quick-guide details{border-bottom:1px solid var(--line)}
 .quick-guide details:first-of-type{border-top:1px solid var(--line)}
 .quick-guide summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;padding:17px 0;font-weight:600;list-style:none}
@@ -306,7 +306,7 @@
 .quick-guide details[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .quick-guide details p{margin:0 0 16px}
 .quick-guide a{display:inline-block;padding:9px 16px;margin-top:22px;border:1px solid currentColor;border-radius:9px;color:var(--green);text-decoration:none;font-weight:600}
-.quick-guide a:hover,.quick-guide summary:hover{color:#155b47;background:#f1f6f3}
+.quick-guide a:hover,.quick-guide summary:hover{color:var(--design-accent,#155b47);background:var(--design-panel,#f1f6f3)}
 @media(max-width:540px){
  .quick-guide{gap:14px}
  .quick-guide li{padding-inline-start:34px}
@@ -388,7 +388,7 @@
 .stock-list .display-switch,#productForm .display-switch{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;margin:0;flex-direction:row}
 .display-switch input[role=switch]{touch-action:pan-y pinch-zoom;z-index:1;position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .switch-track{display:flex;align-items:center;flex:none;width:46px;height:26px;border-radius:16px;background:#717875;padding:3px;box-sizing:border-box}
-.switch-track:before{content:"";width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 1px 3px #0003}
+.switch-track:before{content:"";width:20px;height:20px;background:var(--design-surface,white);border-radius:50%;box-shadow:0 1px 3px #0003}
 .display-switch input:checked+.switch-track{background:var(--green)}
 .display-switch input:checked+.switch-track:before{transform:translateX(20px)}
 .display-switch input:focus-visible+.switch-track{outline:2px solid var(--green);outline-offset:3px}

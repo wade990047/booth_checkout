@@ -128,23 +128,29 @@ function eventsHTML(){
  if(previewMode)return uiTemplate`<section class="view"><p class="transaction">請先結束試用</p></section>`;
  const active=selectedEvent(eventBook),shown=reportEvent(),info=shown.info||{},today=localDay(new Date());
  const report=revenueReport(shown.data);
+ const timeline=[...eventBook.events].sort((a,b)=>b.start.localeCompare(a.start));
  const place=[info.venue,info.booth].filter(Boolean).map(esc).join(' · ');
  return uiTemplate`<section class="view events-view">
-  <div class="event-list"><div class="row"><h2>活動列表</h2><button class="primary" id="newEvent">＋ 新增活動</button></div>
-  ${eventBook.events.map(e=>{
+  <div class="market-bar"><h2>活動列表 <small>(${timeline.length})</small></h2><button class="compare-open" data-op="compare">歷史場次比較</button><button class="primary" id="newEvent">＋ 新增活動</button></div>
+  <div class="event-list">${timeline.map((e,index)=>{
    const {totals:t}=e===shown?report:revenueReport(e.data);
-   return uiTemplate`<div class="event-card"><button type="button" data-event-id="${e.id}" aria-pressed="${e===shown}">${eventArtwork(e)}
-   <span class="row"><strong>${esc(eventName(e))}</strong><small>${ui(e===active?'使用中':'預覽報表')}</small></span>
-   <span class="event-period">${e.start}${e.start!==e.end?' – '+e.end:''}</span>
-   <span class="date-stamp">${ui(today<e.start?'籌備中':today>e.end?'已結束':'活動期間')}</span>
-   <span class="event-preview"><span>總成本　${money(t.cost)}</span><span>利潤　<b class="${profitClass(t.profit)}">${profitText(t.profit)}</b></span></span></button>
-   <button type="button" data-copy-event="${e.id}" aria-label="${esc(ui('複製活動')+' · '+eventName(e))}">複製活動</button></div>`
+   const [year,month,day]=e.start.split('-');
+   const heading=index===0||timeline[index-1].start.slice(0,4)!==year;
+   const venue=[e.info?.venue,e.info?.booth].filter(Boolean).map(esc).join(' · ');
+   const monthText=new Intl.DateTimeFormat(currentLocale(),{month:'short'}).format(new Date(2000,Number(month)-1,1));
+   return uiTemplate`${heading?'<h3>'+year+'</h3>':''}
+    <button class="market" type="button" data-event-id="${esc(e.id)}" aria-pressed="${e===shown}">
+     <span class="date-block"><small>${monthText}</small><b>${day}</b></span>
+     <span class="data"><span class="title"><strong>${esc(eventName(e))}</strong><small class="market-badge ${e===active?'on':''}">${ui(e===active?'使用中':e===shown?'僅預覽，未切換場次':'預覽報表')}</small></span>
+     <span class="place">${venue}</span>
+     <span class="sum"><span>總成本 ${money(t.cost)}</span><span>利潤 <b class="${profitClass(t.profit)}">${profitText(t.profit)}</b></span></span></span>
+    </button>`
   }).join('')}</div>
   <div class="event-report" tabindex="-1">
   ${eventArtwork(shown)}
   <div class="row"><div><small class="report-mode">${ui(shown===active?'目前記帳場次':'僅預覽，未切換場次')}</small>
-  <h2>${esc(eventName(shown))}</h2><span class="event-period">${shown.start} – ${shown.end}</span></div>
-  <div class="event-tools">${shown===active?uiTemplate`<button id="editEvent">編輯活動資料</button><button id="deleteEvent" ${eventBook.events.length===1?'disabled':''}>刪除活動</button>`:
+  <h2>${esc(eventName(shown))}</h2><span class="event-period">${shown.start===shown.end?shown.start.replaceAll("-","/"):shown.start+" – "+shown.end}</span> <small>${ui(today<shown.start?"籌備中":today>shown.end?"已結束":"活動期間")}</small></div>
+  <div class="event-tools"><button type="button" data-copy-event="${esc(shown.id)}">複製活動</button>${shown===active?uiTemplate`<button id="editEvent">編輯活動資料</button><button id="deleteEvent" ${eventBook.events.length===1?'disabled':''}>刪除活動</button>`:
    uiTemplate`<button class="primary" id="activateEvent">設為目前場次</button>`}</div></div>
   ${place?`<p>${place}</p>`:''}
   ${info.note?`<p class="note-text">${esc(info.note)}</p>`:''}
@@ -165,7 +171,7 @@ function drawEventChart(parts){
  let cursor=0;
  const rows=parts.map((p,i)=>{
   const checked=selected.includes(p);
-  const color=['#286556','#e4a448','#8181bd','#c76b56','#5793b2','#9aab52'][i]||'hsl('+i*137.5+' 46% 48%)';
+  const color=chartSeriesColor(i);
   const share=checked&&total?p[eventMetric]/total*100:0;
   if(share){segments.push(color+' '+cursor+'% '+(cursor+share)+'%');cursor+=share}
   return `<tr><td><label><input type="checkbox" data-part="${i}" ${checked?'checked':''}><i style="background:${color}"></i>${esc(p.name||ui('未分類'))}</label></td><td>${p.qty}</td><td>${money(p.revenue)}</td><td>${checked?share.toFixed(1)+'%':'—'}</td></tr>`

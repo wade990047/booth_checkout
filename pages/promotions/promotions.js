@@ -35,17 +35,62 @@ function ticketHTML(title,kind,value,actions,details,tone){
   <div class="ticket-stub"><strong>${value}</strong><div class="actions">${actions}</div></div>
  </article>`;
 }
+let activePromotionId='';
+function promotionSummary(r){
+ const text=(zh,en,ja)=>({en,ja}[currentLanguage()]||zh);
+ const product=id=>esc(db.products.find(p=>p.id===id)?.name||ui('商品'));
+ const cap=r.discountLimit==null?ui('每單不限組數'):text('每單最多 '+r.discountLimit+' 件','Up to '+r.discountLimit+' per order','1注文につき最大'+r.discountLimit+'点');
+ const threshold=scope=>text(scope+'每滿 '+money(r.threshold),scope+' · every '+money(r.threshold),scope+' · '+money(r.threshold)+' ごと');
+ if(isOrderRule(r)){
+  const excluded=r.excludedProductIds||[];
+  return [threshold(r.type==='order_all'?ui('全商品'):esc(r.category)),ui('訂單折抵'),ticketValue(r),
+   text('依優惠後小計累計','Based on the discounted subtotal','割引後の小計で計算')+(excluded.length?' · '+ui('排除商品：')+excluded.map(product).join('、'):'')];
+ }
+ if(isNthRule(r)){
+  const scope=r.scope==='category'?esc(r.category):scopeProducts(db,r).map(p=>esc(p.name)).join('、');
+  return [scope+text('每滿 '+r.nth+' 件',' · every '+r.nth+' items',' · '+r.nth+'点ごと'),text('較低價品項','Lowest-priced item','低価格の商品'),
+   r.type==='nth_percent'?text(r.rate+' 折',ticketValue(r),ticketValue(r)):money(r.offer),text('每組優惠 1 件','One discount per group','1組につき1点')];
+ }
+ if(r.type==='category')return [threshold(esc(r.category)),product(r.productId),text('送 1 件','1 free','1点無料'),cap];
+ const need=[{id:r.productId,qty:r.minQty||1},...(r.requires||[])].map(x=>product(x.id)+' × '+x.qty);
+ return [need.join(' ＋ '),product(r.productId)+' · '+ui('優惠價'),money(r.offer),text('每組優惠 1 件','One discount per group','1組につき1点')+' · '+cap];
+}
+function promotionBoardHTML(){
+ const data=allPromotions(db),groups=[[],[],[]];
+ const selected=data.find(r=>r.id===activePromotionId)||data[0];
+ activePromotionId=selected?.id||'';
+ for(const r of data)groups[isOrderRule(r)?2:r.type==='category'?1:0].push(r);
+ const header=uiTemplate`<header><div><h2>優惠活動 <small>(${data.length})</small></h2><p>同商品擇最優惠活動，再套用訂單折抵與優惠碼。</p></div>
+ <button class="primary" id="testOffers" ${db.products.length?'':'disabled'}>優惠試算</button></header>`;
+ if(!selected)return uiTemplate`<section class="view deals">${header}<div class="empty">新增第一個優惠活動，讓組合優惠更好管理。</div></section>`;
+ const stage=['商品優惠','滿額贈品','訂單折抵'].map((label,n)=>`<div><h3><i>0${n+1}</i>${ui(label)}</h3>
+ ${groups[n].map(r=>`<button data-pick="${esc(r.id)}" aria-pressed="${selected===r}" aria-controls="promotionInfo"><span>${esc(r.name)}</span><b>${r.type==='category'?ui('免費贈品'):r.type==='nth_percent'&&currentLanguage()==='zh-Hant'?r.rate+' 折':ticketValue(r)}</b></button>`).join('')||'<p>—</p>'}</div>`).join('');
+ const [condition,label,value,rule]=promotionSummary(selected);
+ return uiTemplate`<section class="view deals">${header}<div class="stage">${stage}</div>
+ <article class="explain" id="promotionInfo"><div class="cap"><div><small>${ui(promotionLabels[selected.type])}</small><h2>${esc(selected.name)}</h2></div>
+ <div class="manage"><button data-action="editPromotion" data-id="${esc(selected.id)}">編輯</button><button class="danger" data-action="deletePromotion" data-id="${esc(selected.id)}">刪除</button></div></div>
+ <div class="flow"><div><small>達成條件</small><h3>${condition}</h3></div><div><small>${label}</small><h3>${value}</h3></div><div><small>套用規則</small><h3>${rule}</h3></div></div>
+ <div class="rules">${promotionDescription(selected)}</div></article></section>`;
+}
+function bindPromotionBoard(){
+ document.querySelectorAll('.deals [data-pick]').forEach(button=>button.onclick=()=>{
+  activePromotionId=button.dataset.pick;
+  const view=$('.deals'),top=view.scrollTop;
+  render();
+  $('.deals').scrollTop=top;
+  $('.deals [aria-pressed=true]').focus({preventScroll:true});
+  if(matchMedia('(max-width:760px)').matches)$('#promotionInfo').scrollIntoView({block:'nearest'});
+ });
+}
 function promotionsHTML(codes=false){
- const cards=codes?db.coupons.map((c,index)=>ticketHTML(c.code,ui('優惠碼'),
+ if(!codes)return promotionBoardHTML();
+ const cards=db.coupons.map((c,index)=>ticketHTML(c.code,ui('優惠碼'),
   c.type==='percent'?'−'+c.value+'%':'−'+money(c.value),
-  uiTemplate`<button data-action="editCode" data-id="${index}">編輯</button><button class="danger" data-action="deleteCode" data-id="${index}">刪除</button>`,'','code-ticket')):
- allPromotions(db).map(r=>ticketHTML(r.name,ui(promotionLabels[r.type]),ticketValue(r),
-  uiTemplate`<button data-action="editPromotion" data-id="${esc(r.id)}">編輯活動</button><button class="danger" data-action="deletePromotion" data-id="${esc(r.id)}">刪除</button>`,
-  `<div class="details">${promotionDescription(r)}</div>`,isOrderRule(r)?'order-ticket':r.type==='category'?'gift-ticket':isNthRule(r)?'nth-ticket':'bundle-ticket'));
- const rules=codes?'每筆使用一組，於商品與訂單優惠後折抵。':'同商品活動擇總折抵最多的一項，再套用訂單優惠與優惠碼。第 n 件每滿一組折扣一次；套組逐件檢查條件；滿額贈按金額倍數免費贈送。';
+  uiTemplate`<button data-action="editCode" data-id="${index}">編輯</button><button class="danger" data-action="deleteCode" data-id="${index}">刪除</button>`,'','code-ticket'));
+ const rules='每筆使用一組，於商品與訂單優惠後折抵。';
  return uiTemplate`<section class="view offer-list">
   <div class="ticket-intro"><p>${ui(rules)}</p><button class="primary" id="testOffers" ${db.products.length?'':'disabled'}>優惠試算</button></div>
-  ${cards.join('')||`<div class="empty">${ui(codes?'尚無優惠碼':'新增第一個優惠活動，讓組合優惠更好管理。')}</div>`}
+  ${cards.join('')||`<div class="empty">${ui('尚無優惠碼')}</div>`}
  </section>`;
 }
 // Simulations use an independent requested cart. No write, checkout or stock change.
@@ -110,7 +155,7 @@ function promotionForm(id){
   if(isOrderRule(n))Object.assign(n,{threshold:+v.threshold,amount:+v.amount,excludedProductIds:[...new Set(exclusions.filter(Boolean))],...(n.type==='order_category'?{category:v.category}:{})});
   else if(isNthRule(n))Object.assign(n,{scope:v.scope,category:v.category,productIds:[...pool],nth:+v.nth,...(n.type==='nth_price'?{offer:+v.offer}:{rate:+v.rate})});
   else Object.assign(n,{productId:v.productId,minQty:n.type==='category'?1:+v.minQty,discountLimit:v.discountLimit===''?null:+v.discountLimit,requires:n.type==='category'?[]:[...selected].filter(([id])=>id!==v.productId).map(([id,qty])=>({id,qty})),...(n.type==='bundle'?{offer:+v.offer}:{category:v.category,threshold:+v.threshold})});
-  const next=structuredClone(db);if(id)removePromotion(next,id);next.promotions=[...(next.promotions||[]),n];if(!validPromotions(next))return toast(ui('請確認活動名稱、適用商品／分類、件數與金額；組合優惠價不可高於定價'));if(persist(next)){closeModal();render();toast(ui('優惠活動已儲存'))}
+  const next=structuredClone(db);if(id)removePromotion(next,id);next.promotions=[...(next.promotions||[]),n];if(!validPromotions(next))return toast(ui('請確認活動名稱、適用商品／分類、件數與金額；組合優惠價不可高於定價'));if(persist(next)){activePromotionId=n.id;closeModal();render();toast(ui('優惠活動已儲存'))}
  };
 }
 function sortedBindings(targetId){const target=db.products.find(p=>p.id===targetId);return db.products.filter(p=>p.id!==targetId).sort((a,b)=>{const aa=productCategories(a).some(c=>target&&inCategory(target,c)),bb=productCategories(b).some(c=>target&&inCategory(target,c));return Number(bb)-Number(aa)||a.category.localeCompare(b.category,'zh-TW')||a.sku.localeCompare(b.sku,'zh-TW',{numeric:true})})}

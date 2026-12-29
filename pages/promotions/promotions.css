@@ -3,6 +3,41 @@
 #promotionForm .requirement input[type=checkbox]{width:16px;min-width:16px;margin:0}
 #promotionForm .requirement input[type=number]{width:70px;min-width:0}
 .category-prefix{margin-top:12px}.category-prefix .row input{min-width:0;flex:1}.category-prefix button{white-space:nowrap}
-.offer-detail{margin:8px 0;background:#f6f2e9;border-radius:8px;padding:10px;font-size:12px}.offer-detail.applied{background:#eff4e9}.offer-detail summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline;list-style:none}.offer-detail summary span{font-weight:600}.offer-detail summary small{flex-shrink:0}.offer-description{display:none;line-height:1.8;padding-top:10px;border-top:1px solid #ddd;margin-top:8px}.offer-detail[open] .offer-description,.offer-detail:hover .offer-description,.offer-detail:focus-within .offer-description{display:block}.transaction .details{line-height:1.8}
+.offer-detail{margin:8px 0;background:var(--design-selected,#f6f2e9);border-radius:8px;padding:10px;font-size:12px}.offer-detail.applied{background:var(--design-panel,#eff4e9)}.offer-detail summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline;list-style:none}.offer-detail summary span{font-weight:600}.offer-detail summary small{flex-shrink:0}.offer-description{display:none;line-height:1.8;padding-top:10px;border-top:1px solid #ddd;margin-top:8px}.offer-detail[open] .offer-description,.offer-detail:hover .offer-description,.offer-detail:focus-within .offer-description{display:block}.transaction .details{line-height:1.8}
 .requirement.pool-row{grid-template-columns:20px minmax(0,1fr)}
 @media(max-width:800px){.nav{flex-wrap:wrap}.nav button{white-space:nowrap;flex:1 0 auto}.offer-detail summary{flex-wrap:wrap}.transaction>.row{flex-wrap:wrap}.transaction>.row>.actions{margin-left:auto}}
+
+/* Grouped promotion board */
+#app .deals{padding:24px;min-height:0;--pine:var(--design-deal,#214e42);color:var(--design-text);font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.deals header,.deals .cap,.deals .manage{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.deals header{margin-bottom:22px}
+#app .deals h2,#app .deals h3,#app .deals p{margin:0;line-height:1.55}
+#app .deals h2{font-size:23px}
+#app .deals h3{font-size:19px}
+#app .deals small,.deals p{color:var(--design-muted,#53685e);font-size:14px;font-weight:450}
+#app .deals button{min-height:44px;font-size:14px}
+.deals .manage{justify-content:flex-start;gap:7px}
+.deals .manage button{padding:6px 13px}
+.deals .explain,.deals .stage>div{background:var(--design-surface,white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.deals .stage,.deals .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.deals .stage>div{padding:15px;background:var(--design-panel,#e5eee6);border:none}
+.deals i{font:600 15px monospace;margin-right:12px;color:var(--design-accent,#47715c)}
+#app .deals .stage button{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:5px;padding:11px 13px;border-color:transparent;background:var(--design-secondary);color:var(--design-secondaryText)}
+#app .deals .stage button[aria-pressed=true]{background:var(--pine);color:var(--design-dealText,white)}
+#app .deals .stage button[aria-pressed=true] b{color:var(--design-dealText)}
+.deals .explain{margin-top:20px;padding:24px}
+.deals .flow{margin:18px 0;background:var(--design-selected,#fff3d8);padding:18px;border-radius:10px}
+.deals .flow>div+div{padding-left:17px;border-left:1px solid var(--line,#dfd1ad)}
+.deals .rules{line-height:1.9;color:var(--design-muted,#466358)}
+.deals .stage button{flex-wrap:wrap;text-align:start}
+.deals .stage button span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.deals .stage button b{margin-left:auto}
+.deals .cap>div,.deals header>div,.deals .flow>div{min-width:0}
+#app .deals .stage button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--design-deal,#214e42),inset 0 0 0 3px var(--design-dealText)}
+@media(max-width:760px){
+ #app .deals{padding:12px}
+ .deals .stage,.deals .flow{grid-template-columns:1fr}
+ .deals .flow>div+div{padding:0;border:0}
+ .deals .explain{padding:14px}
+ .deals .explain{scroll-margin-block:70px}
+}

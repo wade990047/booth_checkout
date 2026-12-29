@@ -1,0 +1,54 @@
+.practice-guide{max-width:1116px;margin:auto;line-height:1.65;overflow-wrap:anywhere;container-type:inline-size}
+.practice-guide :is(h2,h3,p){margin:0}
+.practice-guide h2{font-size:21px}
+.practice-guide small{font-size:14px;font-weight:400}
+.practice-guide button{min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:15px}
+.practice-guide button[aria-pressed=true]{background:var(--design-button);color:var(--design-buttonText);font-weight:bold}
+.practice-guide :is(button,summary,input):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.practice-guide :is(.guide-top,.guide-top>div,.instructions>div,.practice-count,.practice-count>div,.practice-item,.filters){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.practice-guide :is(.guide-top,.practice-count){justify-content:space-between}
+.practice-guide :is(.lesson,.questionBank){border:1px solid var(--line);background:var(--design-surface);border-radius:16px;margin-top:18px}
+.practice-guide .lesson{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.practice-guide .instructions{padding:32px 38px;display:flex;flex-direction:column}
+.practice-guide .instructions h2{font-size:26px}
+.practice-guide .instructions ol{padding-left:24px;margin:10px 0 22px}
+.practice-guide .instructions li{padding:6px 0 6px 5px}
+.practice-guide .instructions>div{margin-top:auto}
+.practice-guide .desk{display:grid;justify-items:center;background:var(--design-panel,#e2eee5) radial-gradient(var(--line,#bcd4c5) 1px,transparent 1px) 0 0/17px 17px;color:var(--design-text,#203f37);padding:24px;gap:14px;border-radius:0 16px 16px 0}
+.practice-guide .desk>small{background:var(--design-panel,#e2eee5);text-align:center}
+.practice-card{padding:20px 24px;width:min(100%,345px);min-width:0;background:var(--design-selected,#fffdf6);border-radius:14px;box-shadow:0 5px 18px #163b3521}
+.practice-card>button{width:100%;margin-top:16px}
+.practice-guide .practice-item{flex-wrap:nowrap;margin:14px 0;border-block:1px dashed var(--line,#d7c8ad);padding:10px 0}
+.practice-item img{width:36%;max-width:100px;height:90px;object-fit:contain}
+.practice-guide .practice-count button{min-width:44px;padding:5px}
+.practice-guide .questionBank{padding:22px 25px}
+.questionBank input{width:min(320px,100%);min-height:44px}
+.practice-guide .filters{margin:16px 0;gap:8px}
+.practice-guide .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.practice-guide details{border-top:1px solid var(--line)}
+.practice-guide summary{cursor:pointer;list-style:none;font-weight:bold;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:14px 0}
+.practice-guide summary:after{content:'＋';flex:none}
+.practice-guide details[open] summary:after{content:'−'}
+.practice-guide details p{padding-bottom:14px}
+.practice-guide .more:not([hidden]){display:block;margin:16px auto 0}
+.practice-guide .guide-reminder{background:var(--design-panel,#e7f1ea);color:var(--design-text,#203f37);padding:13px 18px;margin:18px 0;border-left:4px solid var(--green)}
+.practice-guide>a{display:block;padding:10px;text-align:right;color:inherit}
+@container(max-width:900px){
+ .practice-guide .answers{grid-template-columns:100%;gap:0}
+ .practice-guide :is(.instructions,.desk){padding:18px}
+}
+@container(max-width:710px){
+ .practice-guide .lesson{grid-template-columns:100%}
+ .practice-guide :is(.instructions,.desk,.questionBank){padding:14px}
+ .practice-guide .desk{border-radius:0 0 16px 16px}
+ .practice-guide .instructions h2{font-size:22px}
+ .practice-guide .instructions ol{margin:6px 0 12px}
+ .practice-guide .instructions li{padding-block:3px}
+ .practice-guide .practice-item{margin:8px 0}
+ .practice-item img{height:65px}
+ .practice-card{padding:14px}
+ .practice-guide .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .practice-guide :is(.filters,.guide-top) button{font-size:14px;padding:6px}
+ .practice-guide .guide-top>div{gap:5px}
+ .questionBank input{width:100%}
+}
