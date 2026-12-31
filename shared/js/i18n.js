@@ -1,5 +1,13 @@
 // Translate only source-authored UI literals. Interpolated user data is never translated.
 const uiDictionary={
+ "商品單價":["Unit price","商品単価"],
+ "剩餘庫存":["Stock left","残り在庫"],
+ "總銷量":["Total units","総販売数"],
+ "銷量佔比":["Sales volume share","販売数の割合"],
+ "分類銷量佔比":["Category share","カテゴリ内の販売割合"],
+ "付費件數佔比":["Paid units share","有料商品の割合"],
+ "贈品佔比":["Gift share","特典の割合"],
+ "營收佔比":["Revenue share","売上の割合"],
   "其他分頁已更新資料，購物袋已重設": [
     "Data changed in another tab. The bag has been reset.",
     "別のタブでデータが更新されたため、カートをリセットしました。"
@@ -2259,6 +2267,14 @@ Object.assign(uiDictionary,{
  '長條圖':['Bar chart','棒グラフ'],
  '圓環圖':['Donut chart','ドーナツグラフ'],
  '所選期間沒有銷量':['No units sold in this period','選択期間の販売数はゼロです'],
+ '分類銷量':['Sales by category','カテゴリ別販売数'],
+ '分類營收':['Revenue by category','カテゴリ別売上高'],
+ '各分類銷量與佔比':['Units sold and share by category','カテゴリ別販売数と割合'],
+ '各分類營收與佔比':['Revenue and share by category','カテゴリ別売上高と割合'],
+ '各商品營收與佔比':['Revenue and share by product','商品別売上高と割合'],
+ '沒有可統計的分類':['No categories to show','集計対象のカテゴリがありません'],
+ '含贈品。':['Includes gifts.','特典を含みます。'],
+ '每款商品只計入主分類。主分類隱藏時，改計入第一個可見分類。僅屬整理用分類的商品不計入。':['Each product counts once, under its primary category or the first visible category if the primary one is hidden. Products with only hidden categories are excluded.','各商品はメインカテゴリに一度だけ計上します。メインが非表示の場合は最初の表示カテゴリに計上し、非表示カテゴリにのみ属する商品は除外します。'],
  '各商品銷量與佔比':['Units sold and share by product','商品別販売数と割合'],
  '含贈品，佔比依目前顯示的商品計算。':['Includes gifts. Shares are based on the products shown.','特典を含みます。表示中の商品の合計に対する割合です。']
 });

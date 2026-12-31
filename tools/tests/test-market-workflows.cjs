@@ -50,7 +50,7 @@ assert.deepEqual(manual,{p:2});
 assert.equal(quote.items.find(i=>i.id==='g').giftQty,1);
 assert.equal(ctx.salesValue({unit:0,discountQty:1},'gift'),null);
 for(const [metric,expected] of Object.entries({all:3,paid:2,gift:1,revenue:108})){
- const rows=ctx.salesRows(data,[quote],'',new Set(),metric);
+ const {rows}=ctx.salesBreakdown(data,[quote],{chart:'bar',ids:new Set(),metric});
  assert.equal(rows.reduce((n,r)=>n+r.qty,0),expected);
 }
 data.transactions=[{...quote,number:1,id:'sale',date:'2026-12-26T03:00:00Z'}];

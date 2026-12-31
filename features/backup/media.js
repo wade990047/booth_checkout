@@ -51,7 +51,7 @@ async function commitMediaBook(book,assets,snapshot,stillValid=()=>true){
  return true;
 }
 async function portableBook(book){
- const ledger=packBook(book);
+ const ledger=packSharedBook(book);
  const keys=[...bannerKeys(book)];
  if(!keys.length)return ledger;
  const assets=await Promise.all(keys.map(async key=>{
@@ -59,10 +59,11 @@ async function portableBook(book){
   if(!src)throw Error('Missing banner');
   return [key,src];
  }));
- return {format:'little-booth-backup-4',ledger,assets};
+ return {format:'little-booth-backup-'+ledger[0],ledger,assets};
 }
 async function readPortableBook(value){
- const wrapped=value?.format==='little-booth-backup-4';
+ const wrapped=['little-booth-backup-4','little-booth-backup-5'].includes(value?.format);
+ if(wrapped&&value.format!=='little-booth-backup-'+value.ledger?.[0])throw Error('Invalid backup version');
  const book=readBook(wrapped?value.ledger:value);
  const keys=bannerKeys(book),assets=new Map(),refs=new Map();
  const rows=wrapped?value.assets:[];
@@ -106,7 +107,7 @@ function backupStatus(){
  const book=previewMode?initialBook(db):eventBook;
  let last;
  if(!previewMode)try{last=localStorage.getItem(exportStampKey)}catch{}
- const size=((previewMode?JSON.stringify(packBook(book)).length:storageSnapshot?.length||0)*2/1048576).toFixed(2);
+ const size=((previewMode?JSON.stringify(packSharedBook(book)).length:storageSnapshot?.length||0)*2/1048576).toFixed(2);
  const warning=Number(size)>=4?ui('<p class="notice">帳本較大，請先備份並留意瀏覽器儲存空間。</p>'):'';
  const facts=[['全部活動',book.events.length],['商品總數',backupCount(book,'products')],['交易總數',backupCount(book,'transactions')],['活動橫幅',bannerKeys(book).size]];
  const name=previewMode?ui('試用範例'):eventName(selectedEvent(book));

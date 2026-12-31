@@ -1,5 +1,33 @@
 [
   {
+    "id": "sales-ring-details",
+    "status": "published",
+    "date": "2027-01-01",
+    "title": "圓環圖新增懸浮資訊卡",
+    "description": "滑過圓環或圖例即可查看分類銷量、營收及佔比。選定分類後還能查看商品縮圖、單價和庫存，手機點選商品即可查看。"
+  },
+  {
+    "id": "shared-product-images",
+    "status": "published",
+    "date": "2027-01-01",
+    "title": "跨活動共用商品圖片",
+    "description": "相同的商品圖片只存一份，匯入舊備份也會自動去重。更換商品圖片不影響其他活動。"
+  },
+  {
+    "id": "sales-ring-navigation",
+    "status": "draft",
+    "date": "",
+    "title": "點選圓環圖查看分類商品",
+    "description": "游標移到圓環圖時，區塊會浮起並標示對應項目。在「所有分類」點選色塊或分類名稱，即可查看該分類的商品。也修正了匯入備份區的游標閃爍。"
+  },
+  {
+    "id": "sales-category-ring",
+    "status": "draft",
+    "date": "",
+    "title": "圓環圖可比較各分類銷量",
+    "description": "在交易概覽選「所有分類」，圓環圖會按分類顯示佔比，略過整理用分類。每款商品只計一次，選定分類即可查看商品明細。"
+  },
+  {
     "id": "home-screen-tour",
     "status": "published",
     "date": "2026-12-30",

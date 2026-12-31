@@ -332,7 +332,7 @@
 .sales-plot{font-variant-numeric:tabular-nums}
 .sales-plot ol{padding:0;margin:0;list-style:none;min-width:0}
 .sales-row{display:grid;align-items:center;gap:16px;grid-template-columns:minmax(150px,30%) 1fr minmax(5ch,auto) 7ch;padding:11px 0}
-.sales-row+.sales-row{border-top:1px solid var(--line)}
+.sales-plot li+li{border-top:1px solid var(--line)}
 .sales-name{overflow-wrap:anywhere;font-weight:600}
 .sales-name small{display:block;font-size:12px;font-weight:400;letter-spacing:.04em}
 .sales-row strong,.sales-share{text-align:right}
@@ -342,7 +342,35 @@
 .sales-plot.with-ring{display:grid;grid-template-columns:35% 1fr;align-items:start;gap:5%}
 .with-ring .sales-row{grid-template-columns:1fr auto 7ch}
 .sales-ring{position:relative;display:grid;place-items:center;width:min(100%,280px);aspect-ratio:1;margin:20px auto;border-radius:50%}
-.sales-ring::before,.event-ring.has-sales::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--sales-slices)}
+.event-ring.has-sales::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--sales-slices)}
+.sales-arcs{position:absolute;inset:-10%;width:120%;height:120%;pointer-events:none}
+.sales-hit,.sales-arcs g:hover .sales-arc{pointer-events:stroke}
+.sales-plot:has(button.sales-row) .sales-arcs g{cursor:pointer}
+.sales-arc{transform-origin:center;transform-box:view-box}
+.sales-arcs g:is(:hover,.highlight,.focused) .sales-arc{filter:drop-shadow(0 2px 2px rgb(0 0 0/.20))}
+button.sales-row{width:100%;padding-inline:8px;text-align:start;border:0;background:transparent;border-radius:6px}
+button[data-sales-category] .sales-name::after{content:"";width:6px;height:6px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);flex:none}
+.sales-tip{
+ position:fixed;z-index:1000;pointer-events:none;box-sizing:border-box;
+ width:min(268px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:hidden;
+ padding:15px 16px;border:1px solid #dce5da;border-left:5px solid var(--tip-color);
+ border-radius:14px;background:#fffdf6;color:#204c40;box-shadow:0 8px 26px #143d3426;
+ font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+ opacity:0;transform:translateY(6px);transition:opacity 180ms ease,transform 180ms ease;
+}
+.sales-tip.shown{opacity:1;transform:translateY(0)}
+.sales-tip header,.sales-tip footer{display:flex;gap:10px;align-items:center}
+.sales-tip header div{min-width:0}
+.sales-tip img{object-fit:contain;background:white;border-radius:8px;flex:none}
+.sales-tip strong{font-size:16px}
+.sales-tip small{display:block;color:#4a665e;font-size:13px;margin-top:2px}
+.sales-tip dl{margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:5px 10px}
+.sales-tip dd{margin:0;text-align:right;font-weight:650}
+.sales-tip footer{border-top:1px dashed #bccfc4;padding-top:9px;font-weight:700}
+.sales-tip footer:before{content:"";width:10px;height:10px;background:var(--tip-color);border-radius:50%;flex:none}
+.sales-tip footer b{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.sales-tip{transition:none;transform:none}}
+.with-ring .sales-row:is(:hover,.highlight,:focus-visible){background:var(--design-panel);color:var(--design-panelText)}
 .sales-ring div{position:relative;width:68%;height:68%;border-radius:50%;background:var(--design-surface);display:flex;flex-direction:column;justify-content:center;text-align:center;overflow-wrap:anywhere}
 .sales-ring b{font-size:clamp(20px,2.5vw,32px)}
 /* Reveal the slices without rotating the labels or changing their final angles. */
@@ -354,7 +382,9 @@
 @keyframes sales-sweep{from{--sales-sweep:0deg}to{--sales-sweep:360deg}}
 @keyframes sales-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:no-preference){
- .sales-ring::before,.event-ring.has-sales::before{
+ .sales-arc{transition:transform 220ms cubic-bezier(.2,.75,.25,1),filter 200ms ease}
+ .sales-arcs g:is(:hover,.highlight,.focused) .sales-arc{transform:scale(1.075)}
+ .sales-arcs,.event-ring.has-sales::before{
   mask-image:conic-gradient(black var(--sales-sweep,360deg),transparent 0);
   animation:sales-sweep 900ms cubic-bezier(.35,.05,.25,1);
  }

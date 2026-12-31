@@ -132,14 +132,51 @@ function salesValue(item,metric){
  if(item.giftQty==null&&item.unit===0&&item.discountQty!==0)return null;
  return item.giftQty||0;
 }
-function salesRows(data,orders,category,ids,metric='all'){
- const counts=new Map();
- for(const order of orders)for(const item of metric==='revenue'?allocateTransactionRevenue(order,data):order.items){
-  counts.set(item.id,(counts.get(item.id)||0)+(salesValue(item,metric)??0));
+function unassignedProduct(p){
+ return !p.category&&!productCategories(p).length;
+}
+function salesCategoryOptions(data){
+ return !data.categories.includes('無分類')&&data.products.some(unassignedProduct)
+  ?[...data.categories,'無分類']:data.categories;
+}
+function salesCategory(product,hidden){
+ const names=productCategories(product);
+ // Attribute each product once, even when it appears in multiple checkout tabs.
+ if(product.category&&!hidden.has(product.category))return product.category;
+ if(names.length)return names.find(name=>!hidden.has(name));
+ if(!product.category&&!hidden.has('無分類'))return '無分類';
+}
+function salesBreakdown(data,orders,{chart,category,ids,metric='all'}){
+ const grouped=chart==='ring'&&!category&&!ids.size;
+ const byProduct=new Map();
+ let rows;
+ if(grouped){
+  const hidden=new Set(data.hiddenCategories||[]);
+  const groups=new Map();
+  for(const product of data.products){
+   const name=salesCategory(product,hidden);
+   if(!name)continue;
+   if(!groups.has(name))groups.set(name,{name,qty:0,units:0,revenue:0});
+   byProduct.set(product.id,groups.get(name));
+  }
+  rows=[...groups.values()];
+ }else{
+  const products=data.products.filter(p=>ids.size?ids.has(p.id):!category||inCategory(p,category)||(category==='無分類'&&unassignedProduct(p)));
+  rows=sortProductItems(products).map(({id,sku,name})=>({id,sku,name,qty:0,units:0,revenue:0}));
+  for(const row of rows)byProduct.set(row.id,row);
  }
- return sortProductItems(data.products.filter(p=>ids.size?ids.has(p.id):!category||inCategory(p,category)))
-  .map(p=>({id:p.id,sku:p.sku,name:p.name,qty:counts.get(p.id)||0}))
-  .sort((a,b)=>b.qty-a.qty);
+ let unknown=0;
+ for(const order of orders)for(const item of chart==='ring'||metric==='revenue'?allocateTransactionRevenue(order,data):order.items){
+  const row=byProduct.get(item.id);
+  if(!row)continue;
+  row.units+=item.qty;
+  row.revenue+=item.revenue||0;
+  const value=salesValue(item,metric);
+  if(value===null)unknown+=item.discountQty??item.qty;
+  else row.qty+=value;
+ }
+ rows.sort((a,b)=>b.qty-a.qty);
+ return {rows,grouped,unknown};
 }
 // Period totals cover the whole event selection. Product filters only affect the plot below.
 function periodSummaryHTML(orders){
@@ -176,7 +213,7 @@ function salesOverviewHTML(){
  }
  const ids=new Set(db.products.map(p=>p.id));
  for(const id of view.ids)if(!ids.has(id))view.ids.delete(id);
- if(!db.categories.includes(view.category))view.category='';
+ if(view.category&&!salesCategoryOptions(db).includes(view.category))view.category='';
  const orders=periodOrders();
  return uiTemplate`<section class="view sales-overview">
   ${periodHTML(false)}
@@ -184,35 +221,50 @@ function salesOverviewHTML(){
   ${salesCardHTML(orders)}
  </section>`;
 }
+// Radius 84 and stroke width 32 leave a 68% opening. Split full circles into two arcs.
+function salesArcs(rows,total){
+ const point=fraction=>{
+  const angle=fraction*2*Math.PI;
+  return `${120+84*Math.sin(angle)} ${120-84*Math.cos(angle)}`;
+ };
+ let sum=0;
+ return rows.map((row,index)=>{
+  if(!row.qty)return '';
+  const start=sum/total;
+  sum+=row.qty;
+  const end=sum/total;
+  const path=`M${point(start)} A84 84 0 0 1 ${point((start+end)/2)} A84 84 0 0 1 ${point(end)}`;
+  // Only the painted path moves. The transparent path retains the original hit area.
+  return `<g data-slice="${index}" data-key="${esc(row.id??row.name??'')}" data-units="${row.units}" data-revenue="${row.revenue}" data-qty="${row.qty}"><path class="sales-arc" d="${path}" stroke="${chartSeriesColor(index)}"/><path class="sales-hit" d="${path}" stroke="transparent"/></g>`;
+ }).join('');
+}
 function salesCardHTML(orders){
  const view=salesView;
- const rows=salesRows(db,orders,view.category,view.ids,view.metric);
- const shown=new Set(rows.map(r=>r.id));
- let unknown=0;
- if(view.metric==='gift'){
-  for(const order of orders)for(const i of order.items){
-   if(shown.has(i.id)&&salesValue(i,view.metric)===null)unknown+=i.discountQty??i.qty;
-  }
- }
+ const {rows,grouped,unknown}=salesBreakdown(db,orders,view);
+ const revenue=view.metric==='revenue';
+ const title=grouped?(revenue?'分類營收':'分類銷量'):(revenue?'商品營收':'商品銷量');
+ const legend=grouped?(revenue?'各分類營收與佔比':'各分類銷量與佔比'):(revenue?'各商品營收與佔比':'各商品銷量與佔比');
+ const notes=[];
+ if(view.metric==='paid')notes.push('以商品優惠後單價大於零計算，不含訂單與優惠碼折抵。');
+ if(grouped){
+  if(view.metric==='all')notes.push('含贈品。');
+  notes.push('每款商品只計入主分類。主分類隱藏時，改計入第一個可見分類。僅屬整理用分類的商品不計入。');
+ }else if(view.metric!=='paid')notes.push(view.metric==='all'?'含贈品，佔比依目前顯示的商品計算。':'佔比依目前顯示的商品計算。');
  const metrics={all:'售出件數',paid:'付費商品件數',gift:'贈送數量',revenue:'商品營收'};
  const formatted=n=>view.metric==='revenue'?money(n):n.toLocaleString();
  const total=rows.reduce((sum,p)=>sum+p.qty,0);
  const ring=view.chart==='ring';
- const color=chartSeriesColor;
- let sum=0;
- const stops=rows.filter(p=>p.qty).map((p,i)=>{
-  const start=sum;sum+=p.qty;
-  return `${color(i)} ${100*start/total}% ${100*sum/total}%`;
- });
  const quantity=ui(metrics[view.metric]);
  const chart=rows.map((p,i)=>{
   const ratio=total?p.qty/total:0;
   const share=ratio&&ratio<.001?'&lt;0.1%':(100*ratio).toLocaleString(undefined,{maximumFractionDigits:1})+'%';
-  return `<li class="sales-row">
-   <div class="sales-name">${ring?`<span class="sales-dot" style="background:${color(i)}"></span>`:''}<span><small>${esc(p.sku)}</small>${esc(p.name)}</span></div>
+  const name=esc(grouped&&p.name==='無分類'?ui(p.name):p.name);
+  const content=`<span class="sales-name">${ring?`<span class="sales-dot" style="background:${chartSeriesColor(i)}"></span>`:''}<span>${grouped?'':`<small>${esc(p.sku)}</small>`}${name}</span></span>
    ${ring?'':`<div aria-hidden="true" class="sales-track"><div style="width:${total?100*p.qty/rows[0].qty:0}%"></div></div>`}
-   <strong>${formatted(p.qty)}</strong><span class="sales-share">${share}</span>
-  </li>`;
+   <strong>${formatted(p.qty)}</strong><span class="sales-share">${share}</span>`;
+  return grouped
+   ?`<li><button type="button" class="sales-row" data-sales-category="${esc(p.name)}">${content}</button></li>`
+   :ring&&p.qty?`<li><button class="sales-row sales-product" type="button">${content}</button></li>`:`<li class="sales-row">${content}</li>`;
  }).join('');
  return uiTemplate`<article class="sales-card">
    <div class="sales-controls">
@@ -220,24 +272,26 @@ function salesCardHTML(orders){
     <label>商品分類<select id="salesCategory">
      ${view.ids.size?ui('<option value="" disabled selected>自選商品</option>'):''}
      <option value="">所有分類</option>
-     ${db.categories.map(c=>`<option value="${esc(c)}" ${!view.ids.size&&view.category===c?'selected':''}>${esc(c)}</option>`).join('')}
+     ${salesCategoryOptions(db).map(c=>`<option value="${esc(c)}" ${!view.ids.size&&view.category===c?'selected':''}>${esc(c==='無分類'?ui(c):c)}</option>`).join('')}
     </select></label>
     <button id="salesPick" ${db.products.length?'':'disabled'}>選擇商品比較${view.ids.size?' ('+view.ids.size+')':''}</button>
     ${view.ids.size?ui('<button id="salesClear">清除選取</button>'):''}
    </div>
    <div class="sales-heading">
-    <div aria-live="polite"><h2>${ui(view.metric==="revenue"?"商品營收":"商品銷量")}</h2><span>${quantity} <b id="salesTotal">${formatted(total)}</b></span></div>
+    <div aria-live="polite"><h2>${ui(title)}</h2><span>${quantity} <b id="salesTotal">${formatted(total)}</b></span></div>
     <div class="sales-types" role="group" aria-label="圖表類型">
      <button data-chart="ring" aria-pressed="${ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3v7l6 3"/></svg>圓環圖</button>
      <button data-chart="bar" aria-pressed="${!ring}"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16V9m6 7V3m6 13v-5"/></svg>長條圖</button>
     </div>
    </div>
-   ${!rows.length?ui('<p class="sales-empty">沒有符合的商品</p>'):!total?ui('<p class="sales-empty">所選期間沒有銷量</p>'):''}
+   ${!rows.length?`<p class="sales-empty">${ui(grouped?'沒有可統計的分類':'沒有符合的商品')}</p>`:!total?ui('<p class="sales-empty">所選期間沒有銷量</p>'):''}
    <div class="sales-plot ${ring&&total?'with-ring':''}">
-    ${ring&&total?`<div class="sales-ring" data-total="${total}" aria-hidden="true" style="--sales-slices:conic-gradient(${stops.join(',')})"><div><b data-sales-count>${formatted(total)}</b>${quantity}</div></div>`:''}
-    <ol aria-label="各商品銷量與佔比">${chart}</ol>
+    ${ring&&total?`<div class="sales-ring" data-total="${total}" aria-hidden="true">
+     <svg class="sales-arcs" viewBox="0 0 240 240" fill="none" stroke-width="32">${salesArcs(rows,total)}</svg>
+     <div><b data-sales-count>${formatted(total)}</b>${quantity}</div></div>`:''}
+    <ol aria-label="${ui(legend)}">${chart}</ol>
    </div>
-   <p class="sales-note">${ui(view.metric==='all'?'含贈品，佔比依目前顯示的商品計算。':view.metric==='paid'?'以商品優惠後單價大於零計算，不含訂單與優惠碼折抵。':'佔比依目前顯示的商品計算。')}</p>
+   <p class="sales-note">${notes.map(note=>ui(note)).join(' ')}</p>
    ${unknown?uiTemplate`<p class="notice">未能辨識贈品的舊交易已排除 · ${unknown} 件</p>`:''}
   </article>`;
 }
@@ -274,6 +328,106 @@ function bindSalesOverview(){
  };
  bindSalesCard();
 }
+function salesTipHTML(row,product,share,view){
+ const qty=n=>n.toLocaleString()+' '+ui('件');
+ const title=product?product.name:row.name==='無分類'?ui(row.name):row.name;
+ const category=view.ids.size||!view.category?product?.category:view.category;
+ const label={revenue:'營收佔比',gift:'贈品佔比',paid:'付費件數佔比',all:product&&view.category&&!view.ids.size?'分類銷量佔比':'銷量佔比'}[view.metric];
+ const values=product?[
+  ['商品單價',money(product.price)],['售出數量',qty(row.units)],
+  ['商品營收',money(row.revenue)],['剩餘庫存',qty(stock(db,product))]
+ ]:[['總銷量',qty(row.units)],['分類營收',money(row.revenue)]];
+ if(view.metric==='paid'||view.metric==='gift')values.push([view.metric==='paid'?'付費商品件數':'贈送數量',qty(row.qty)]);
+ return `<header>${product?.image?`<img width="44" height="44" alt="" src="${esc(product.image)}">`:''}
+  <div><strong>${esc(title)}</strong>${product?`<small>${esc(product.sku)} · ${esc(category||ui('無分類'))}</small>`:''}</div></header>
+  <dl>${values.map(([key,value])=>`<dt>${ui(key)}</dt><dd>${value}</dd>`).join('')}</dl>
+  <footer><span>${ui(label)}</span><b>${esc(share)}</b></footer>`;
+}
+function salesTipPosition(x,y,w,h,width,height){
+ const left=x+w+16<=width-10?x+16:x-w-16;
+ const top=y+h+16<=height-10?y+16:y-h-16;
+ return [Math.max(10,Math.min(left,width-w-10)),Math.max(10,Math.min(top,height-h-10))];
+}
+function bindSalesPlot(selectCategory){
+ const plot=$('.sales-plot');
+ const rows=plot.querySelectorAll('.sales-row');
+ const slices=plot.querySelectorAll('[data-slice]');
+ const tip=document.createElement('aside');
+ tip.className='sales-tip';
+ tip.id='sales-tip';
+ tip.setAttribute('role','tooltip');
+ let active,listener,timer;
+ function hide(){
+  if(!active)return;
+  active.slice.classList.remove('highlight');
+  active.row.classList.remove('highlight');
+  active.row.removeAttribute('aria-describedby');
+  active=null;
+  listener.abort();
+  tip.classList.remove('shown');
+  timer=setTimeout(()=>tip.remove(),190);
+ }
+ function place(x,y,touch=false){
+  const w=tip.offsetWidth,h=tip.offsetHeight,width=document.documentElement.clientWidth;
+  let [left,top]=salesTipPosition(x,y,w,h,width,innerHeight);
+  if(touch){
+   const anchor=active.target===active.slice?plot.querySelector('.sales-ring'):active.row;
+   const rect=anchor.getBoundingClientRect();
+   left=Math.round((width-w)/2);
+   if(rect.top>=h+22)top=rect.top-h-12;
+   else if(rect.bottom+h+22<=innerHeight)top=rect.bottom+12;
+  }
+  tip.style.left=left+'px';tip.style.top=top+'px';
+ }
+ function show(slice,row,target,e){
+  if(active?.target!==target){
+   hide();clearTimeout(timer);
+   const {slice:index,key,units,revenue,qty}=slice.dataset;
+   const item={name:key,units:Number(units),revenue:Number(revenue),qty:Number(qty)};
+   const product=row.hasAttribute('data-sales-category')?null:db.products.find(p=>p.id===key);
+   active={slice,row,target};
+   tip.style.setProperty('--tip-color',chartSeriesColor(Number(index)));
+   tip.innerHTML=salesTipHTML(item,product,row.querySelector('.sales-share').textContent,salesView);
+   document.body.append(tip);
+   row.setAttribute('aria-describedby',tip.id);
+   row.classList.add('highlight');slice.classList.add('highlight');
+   listener=new AbortController();
+   const options={capture:true,signal:listener.signal};
+   document.addEventListener('pointerdown',ev=>{if(!target.contains(ev.target))hide()},options);
+   document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hide()},options);
+   window.addEventListener('resize',hide,options);
+   window.addEventListener('blur',hide,options);
+   window.addEventListener('scroll',hide,options);
+   const observer=new MutationObserver(()=>{if(!target.isConnected)hide()});
+   observer.observe(document.body,{subtree:true,childList:true});
+   listener.signal.addEventListener('abort',()=>observer.disconnect());
+  }
+  if(e&&(e.detail!==0||e.type==='pointerenter'||e.pointerType==='touch'))place(e.clientX,e.clientY,e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents);
+  else{
+   const rect=target.getBoundingClientRect();
+   place(rect.left+rect.width/2,rect.bottom);
+  }
+  tip.classList.add('shown');
+ }
+ for(const slice of slices){
+  const row=rows[slice.dataset.slice];
+  for(const target of [slice,row]){
+   target.onpointerenter=e=>{if(e.pointerType!=='touch')show(slice,row,target,e)};
+   target.onpointermove=e=>{if(e.pointerType!=='touch'&&active?.target===target)place(e.clientX,e.clientY)};
+   target.onpointerleave=e=>{if(e.pointerType!=='touch'&&active?.target===target)hide()};
+   target.onpointercancel=hide;
+   target.onclick=e=>{
+    if(row.hasAttribute('data-sales-category')){hide();selectCategory(row.dataset.salesCategory)}
+    else show(slice,row,target,e);
+   };
+  }
+  row.onfocus=()=>{if(row.matches(':focus-visible'))show(slice,row,row)};
+  row.onblur=()=>{if(active?.target===row)hide()};
+ }
+ for(const row of plot.querySelectorAll('button[data-sales-category]')){
+  row.onclick=()=>{hide();selectCategory(row.dataset.salesCategory)};
+ }
+}
 function bindSalesCard(){
  const ring=$('.sales-ring');
  if(ring&&salesView.metric!=='revenue')countRingSales(ring,Number(ring.dataset.total));
@@ -289,9 +443,11 @@ function bindSalesCard(){
   $(selector)?.focus({preventScroll:true});
  }
  $('#salesMetric').onchange=e=>{view.metric=e.target.value;update('#salesMetric')};
- $('#salesCategory').onchange=e=>{
-  view.category=e.target.value;view.ids.clear();update('#salesCategory');
- };
+ function selectCategory(category){
+  view.category=category;view.ids.clear();update('#salesCategory');
+ }
+ $('#salesCategory').onchange=e=>selectCategory(e.target.value);
+ if(view.chart==='ring')bindSalesPlot(selectCategory);
  document.querySelectorAll('[data-chart]').forEach(button=>button.onclick=()=>{
   if(view.chart===button.dataset.chart)return;
   const from=selectionOrigin('[data-chart][aria-pressed=true]');

@@ -13,7 +13,7 @@ const eventFields={
  requires:'id qty'
 };
 for(const key of Object.keys(eventFields))eventFields[key]=eventFields[key].split(' ');
-function eventRecord(type,row,decode=false){
+function eventRecord(type,row,decode=false,pictures=null){
  const keys=eventFields[type];
  if(decode&&(!Array.isArray(row)||row.length!==keys.length+2||!Number.isSafeInteger(row.at(-2))||row.at(-2)<0||row.at(-2)>=2**keys.length||!Array.isArray(row.at(-1))))throw Error('Invalid row');
  let nullMask=decode?row.at(-2):0;
@@ -26,7 +26,16 @@ function eventRecord(type,row,decode=false){
    else if(nullMask&(1<<i))output[k]=null;
    continue;
   }
-  if(Object.hasOwn(eventFields,k))v=v.map(x=>eventRecord(k,x,decode));
+  if(type==='products'&&k==='image'&&pictures&&v!==''){
+   if(decode){
+    if(!Number.isSafeInteger(v)||v<0||v>=pictures.length)throw Error('Missing product image');
+    v=pictures[v];
+   }else{
+    if(!pictures.has(v))pictures.set(v,pictures.size);
+    v=pictures.get(v);
+   }
+  }
+  else if(Object.hasOwn(eventFields,k))v=v.map(x=>eventRecord(k,x,decode,pictures));
   else if(k==='coupon'&&typeof v==='object')v=eventRecord('coupons',v,decode);
   else if(['categoryIds','printCosts','design'].includes(k))v=decode?Object.fromEntries(v):Object.entries(v);
   if(decode)output[k]=v;else output.push(v);
@@ -45,14 +54,24 @@ function initialBook(data=fresh()){
 }
 function selectedEvent(book){return book.events.find(e=>e.id===book.active)}
 // Keep v3 byte-compatible for books without event metadata. v4 adds a sixth column.
-function packBook(book){
+function packBook(book,pictures=null){
  const version=book.events.some(e=>e.info)?4:3;
  const events=book.events.map(e=>{
-  const row=[e.id,e.name,e.start,e.end,eventRecord('ledger',e.data)];
+  const row=[e.id,e.name,e.start,e.end,eventRecord('ledger',e.data,false,pictures)];
   if(version===4)row.push(e.info||{});
   return row;
  });
  return [version,book.active,events,Object.entries(book.design||{})];
+}
+// v5: [5, active, events, design, productImages]. Image IDs are local to
+// this snapshot. Building only from live products drops unused images atomically.
+function packSharedBook(book){
+ const pictures=new Map(),ledger=packBook(book,pictures);
+ if(pictures.size){
+  ledger[0]=5;
+  ledger.push([...pictures.keys()]);
+ }
+ return ledger;
 }
 function eventInfo(info){
  if(!info||typeof info!=='object'||Array.isArray(info))throw Error('Invalid event metadata');
@@ -73,16 +92,18 @@ function readBook(value){
   if(!validateData(value))throw Error('Invalid legacy data');
   return initialBook(normalizeProducts(value));
  }
- const legacy=value[0]===2&&value.length===3;
- if(!legacy&&(![3,4].includes(value[0])||value.length!==4||!Array.isArray(value[3])||value[3].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Invalid shared design');
+ const legacy=value[0]===2&&value.length===3,shared=value[0]===5;
+ if(!legacy&&(![3,4,5].includes(value[0])||value.length!==(shared?5:4)||!Array.isArray(value[3])||value[3].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Invalid shared design');
+ const pictures=shared?value[4]:null;
+ if(shared&&(!Array.isArray(pictures)||pictures.some(src=>typeof src!=='string'||!/^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(src))))throw Error('Invalid product image table');
  if(!Array.isArray(value[2]))throw Error('Invalid format');
  const ids=new Set(),names=new Set(),ledgers=new Set();
  const events=value[2].map(row=>{
-  if(!Array.isArray(row)||row.length!==(value[0]===4?6:5))throw Error('Invalid event');
+  if(!Array.isArray(row)||(shared?![5,6].includes(row.length):row.length!==(value[0]===4?6:5)))throw Error('Invalid event');
   const [id,name,start,end,ledger]=row;
   if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(id)||ids.has(id)||typeof name!=='string'||!name.trim()||name.length>60||names.has(name.trim())||!validEventDay(start)||!validEventDay(end)||start>end)throw Error('Invalid event');
   ids.add(id);names.add(name.trim());
-  const data=eventRecord(legacy?'ledgerV2':'ledger',ledger,true);
+  const data=eventRecord(legacy?'ledgerV2':'ledger',ledger,true,pictures);
   if(!legacy&&Object.hasOwn(data,'design'))throw Error('Unexpected event design');
   if(!validateData(data))throw Error('Invalid ledger');
   if(data.products.length||data.transactions.length){
@@ -91,7 +112,7 @@ function readBook(value){
    ledgers.add(signature);
   }
   const event={id,name,start,end,data:normalizeProducts(data)};
-  if(value[0]===4)event.info=eventInfo(row[5]);
+  if(row.length===6)event.info=eventInfo(row[5]);
   return event;
  });
  if(!ids.has(value[1]))throw Error('Unknown event');
@@ -111,7 +132,7 @@ function saveBook(book){
   if(localStorage.getItem(KEY)!==storageSnapshot){
    window.alert(ui('其他分頁已更新，尚未寫入。請先保留草稿，再關閉編輯或重新整理。'));return false;
   }
-  const raw=JSON.stringify(packBook(book));
+  const raw=JSON.stringify(packSharedBook(book));
   localStorage.setItem(KEY,raw);
   storageSnapshot=raw;eventBook=book;db=selectedEvent(book).data;
   return true;
