@@ -47,7 +47,7 @@ function bindPracticeGuide(){
   const column=items=>'<div>'+items.map(([,q,a])=>`<details ${open.has(q)?'open':''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')+'</div>';
   list.innerHTML=n?column(visible.slice(0,mid))+column(visible.slice(mid)):pick('找不到相符的問題。','No matching questions. ','該当する質問がありません。')+button('data-clear-help',pick('清除篩選','Clear filters','絞り込みを解除'));
   more.hidden=n<=6||!!input.value.trim();
-  more.textContent=full?pick('只顯示前 6 題','Show first 6','最初の6件のみ'):pick('查看全部 18 題','Show all 18','全18件を表示');
+  more.textContent=full?pick('只顯示前 6 題','Show first 6','最初の6件のみ'):pick('查看全部 '+questions.length+' 題','Show all '+questions.length,'全'+questions.length+'件を表示');
  }
  input.oninput=()=>{full=false;refresh()};
  root.onclick=e=>{
@@ -79,6 +79,7 @@ function bindPracticeGuide(){
 const guideQuestions=[
  [1,"庫存為 0，為什麼還能再賣一件？","新商品預設可販售一件展示品。若要保留展示品，請在「商品與庫存」的商品清單關閉「販售展示品」。","Why can I sell one more item at zero stock?","New products allow one display unit by default. Turn this off in the product list to keep it.","在庫がゼロでも販売できるのはなぜ？","初期設定では展示品を1点販売できます。残したい場合は商品一覧で展示品の販売をオフにします。"],
  [2,"優惠怎麼算？可以再用優惠碼嗎？","點購物袋內的活動名稱查看條件。同一商品採折抵最多的商品活動，再套用折抵最多的一個訂單活動。最後可輸入一組優惠碼並按「套用」。","Can I combine offers and a coupon?","Tap the offer in the bag for details. The best product offer applies per product, then the best order discount, then one coupon.","クーポンと割引を併用できますか？","バッグの特典名で条件を確認できます。各商品の最大割引、注文全体の最大割引の順に適用し、最後にクーポンを1つ使えます。"],
+ [2,"為什麼商品分到的折扣金額看起來很奇怪？","訂單折扣會按金額比例分攤，也就是「權重折扣」。先扣掉商品本身的優惠，再看每款商品的小計占活動適用金額的比例。占比越高，分到的折扣越多。例如滿 300 元折 50 元，A 商品 200 元、B 商品 100 元，權重是 2 比 1。先取整元，A 折 33 元、B 折 16 元。剩下 1 元優先分給原單價較低的 B，所以最後分別折 33 元和 17 元，合計正好 50 元。若再使用優惠碼，會按整筆訂單中各商品折抵後的餘額重新分攤。","Why do individual discounts look uneven?","Order discounts are weighted by each eligible product’s subtotal after product offers. For a NT$50 discount on NT$300, items priced at NT$200 and NT$100 have a 2-to-1 split. Rounding down gives NT$33 and NT$16. The remaining NT$1 goes to the item with the lower original unit price, so the discounts are NT$33 and NT$17. A coupon is then split across the order using the remaining subtotals.","商品ごとの値引き額が端数になるのはなぜですか？","注文全体の値引き額は、商品別の割引を適用した後の対象商品の小計に応じて配分します。例えば合計300元で50元引きの場合、200元のAと100元のBの比率は2対1です。小数点以下を切り捨てると33元と16元になり、残りの1元は元の単価が低いBに配分します。最終的な値引き額は33元と17元で、合計50元です。クーポンを併用すると、値引き後の各商品の小計に応じて注文全体に配分します。"],
  [3,"如何對帳和計算利潤？","到「交易紀錄」查看明細與補寫備註。到「商品營收」輸入各商品的整批印製成本並儲存。利潤等於折扣後營收減去總成本。","How do I check profit?","Review orders and notes in Transactions. Enter the full print cost per product in Product revenue. Profit is net sales less total costs.","利益はどう確認しますか？","取引履歴で明細を確認し、商品別売上で印刷費総額を保存します。割引後の売上から総費用を引くと利益になります。"],
  [5,"換裝置時怎麼搬移資料？","先完成結帳、儲存修改，在原裝置匯出 JSON 備份。新裝置如有舊資料也請先備份。核對筆數後再還原，這會取代全部活動並清空購物袋。","How do I move to a new device?","Finish checkout and save. Export JSON from the old device. Back up any data on the new one before importing. Review counts first. Restoring replaces every event and clears the bag.","端末を変更するには？","会計と保存を済ませ、旧端末でJSONを書き出します。新端末のデータも先に保存してください。件数を確認して復元すると全イベントが置き換わり、バッグは空になります。"],
  [4,"查看舊活動會切換記帳場次嗎？","在活動歷程點選其他場次只會預覽報表。按「設為目前場次」後，才會切換到該場的資料。","Does viewing another event change the active one?","Viewing an event only previews its report. Activate it explicitly to record orders there.","過去のイベントを見ると記帳先も変わりますか？","レポートの閲覧だけでは変わりません。記帳先を変えるには対象イベントを有効にします。"],

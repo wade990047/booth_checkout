@@ -1,5 +1,12 @@
 [
   {
+    "id": "discount-share-faq",
+    "status": "published",
+    "date": "2027-01-01",
+    "title": "常見問題新增折扣分攤範例",
+    "description": "用滿 300 元折 50 元的例子，說明商品金額的權重與不足整元的折扣如何分配。"
+  },
+  {
     "id": "sales-ring-details",
     "status": "published",
     "date": "2027-01-01",
