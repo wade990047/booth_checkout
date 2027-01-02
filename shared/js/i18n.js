@@ -2625,7 +2625,9 @@ uiDictionary['購物袋商品清單']=['Shopping bag items','カートの商品�
 Object.assign(uiDictionary,{
  '資料總覽':['Data overview','データ概要'],'備份包含所有場次、圖片與共用設計。':['Includes every event, images and shared design.','全イベント、画像、共通デザインを含みます。'],
  '選擇檔案':['Select file','ファイル選択'],'核對內容':['Review','内容確認'],'確認還原':['Restore','復元'],
- '或將 JSON 備份檔拖放至此':['Or drop a JSON backup here','JSON ファイルをここにドロップ'],
+ '或拖放 .json 或 .json.gz 備份檔':['Or drop a .json or .json.gz backup here','.json または .json.gz をここにドロップ'],
+ '匯出壓縮備份':['Export compressed backup','圧縮バックアップを保存'],
+ '壓縮失敗或原始檔超過 64 MiB，請改匯出 JSON':['Compression failed or source exceeds 64 MiB. Export JSON instead.','圧縮できないか元のファイルが 64 MiB を超えています。JSON で保存してください。'],
  '商品總數':['Products','商品総数'],'交易總數':['Transactions','取引総数'],'試用範例':['Sample data','サンプルデータ']
 });
 Object.assign(uiDictionary,{

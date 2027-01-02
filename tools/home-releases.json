@@ -1,5 +1,12 @@
 [
   {
+    "id": "gzip-backup-order-scope",
+    "status": "published",
+    "date": "2027-01-02",
+    "title": "新增壓縮備份，精簡滿額折抵紀錄",
+    "description": "在「設定」的「資料與備份」可匯出或直接匯入 .json.gz 壓縮檔，也能繼續使用一般 JSON。滿額折抵只保留當筆訂單中符合條件的商品編號，原有折扣與營收分攤不變。"
+  },
+  {
     "id": "discount-share-faq",
     "status": "published",
     "date": "2027-01-01",

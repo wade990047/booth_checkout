@@ -82,23 +82,49 @@ async function readPortableBook(value){
  for(const e of book.events)if(e.info?.banner)e.info.banner=refs.get(e.info.banner);
  return {book,assets};
 }
-async function exportData(){
+const gzipLimit=64*1024*1024;
+async function encodeBackupFile(payload,gzip){
+ const raw=new Blob([JSON.stringify(payload)],{type:'application/json'});
+ if(!gzip)return raw;
+ if(raw.size>gzipLimit)throw new RangeError('gzip limit');
+ const stream=raw.stream().pipeThrough(new CompressionStream('gzip'));
+ return new Blob([await new Response(stream).blob()],{type:'application/gzip'});
+}
+async function decodeBackupFile(file){
+ const header=new Uint8Array(await file.slice(0,2).arrayBuffer());
+ if(header[0]!==31||header[1]!==139)return JSON.parse(await file.text());
+ let bytes=0;
+ const stream=file.stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TransformStream({
+  transform(chunk,controller){
+   bytes+=chunk.byteLength;
+   if(bytes>gzipLimit)throw new RangeError('gzip limit');
+   controller.enqueue(chunk);
+  }
+ }));
+ return JSON.parse(await new Response(stream).text());
+}
+function compressedExportButton(){
+ if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')return '';
+ return '<button data-action="exportGzip">'+ui('匯出壓縮備份')+' (.json.gz)</button>';
+}
+async function exportData(gzip=false){
  if(bookReadFailed)return;
  const trial=previewMode,book=trial?initialBook(db):eventBook;
  try{
   const payload=await portableBook(book);
+  const file=await encodeBackupFile(payload,gzip);
   if(trial!==previewMode||(!trial&&book!==eventBook))throw Error('Event changed');
   const a=document.createElement('a'),now=new Date();
-  const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+  const url=URL.createObjectURL(file);
   a.href=url;
-  a.download=ui('小攤日常備份-')+localDay(now)+'.json';
+  a.download=ui('小攤日常備份-')+localDay(now)+(gzip?'.json.gz':'.json');
   a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   if(!previewMode){
    try{localStorage.setItem(exportStampKey,now.toISOString())}catch{}
    const stamp=$('#exportStamp');
    if(stamp)stamp.textContent=dateText(now);
   }
- }catch{toast(ui('匯出失敗，請檢查橫幅與儲存空間'))}
+ }catch{toast(ui(gzip?'壓縮失敗或原始檔超過 64 MiB，請改匯出 JSON':'匯出失敗，請檢查橫幅與儲存空間'))}
 }
 function backupCount(book,key){
  return book.events.reduce((sum,e)=>sum+e.data[key].length,0);
@@ -119,11 +145,11 @@ function backupStatus(){
  <div class="backup-pair"><article class="backup-send"><h2>匯出備份</h2>
  <p>${ui(previewMode?'試用資料僅暫存於此頁，離開試用即清除。匯出僅包含範例資料。':'備份包含所有場次、圖片與共用設計。')}</p>
  <div class="backup-file"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 13h6m-6 4h4"/></svg><b>${ui('小攤日常備份-')+localDay(new Date())}.json</b></div>
- <button data-action="export">匯出備份</button></article>
+ <button data-action="export">匯出備份</button>${compressedExportButton()}</article>
  <article><h2>匯入備份</h2><ol class="backup-steps"><li>選擇檔案</li><li>核對內容</li><li>確認還原</li></ol>
  <div class="backup-drop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
  <button data-action="import" ${previewMode?'disabled':''}>匯入備份</button>
- <span>${ui(previewMode?'請先結束試用':'或將 JSON 備份檔拖放至此')}</span></div>
+ <span>${ui(previewMode?'請先結束試用':'或拖放 .json 或 .json.gz 備份檔')}</span></div>
  <p>${ui('將取代全部活動並清空購物袋，請先匯出備份。')}</p></article></div>
  <p class="backup-tip">收攤後請匯出全部活動，並確認檔案已下載。</p></div></section>`;
 }

@@ -69,7 +69,11 @@ function priceCart(db,cart,code='',qualificationCart=cart){
  const {items,offers}=priceItems(db,cart,qualificationCart),original=items.reduce((s,i)=>s+i.original*i.qty,0),itemSubtotal=items.reduce((s,i)=>s+i.total,0);
  const order=allPromotions(db).filter(isOrderRule).map(r=>({r,...promotionState(db,cart,r,items)})).filter(x=>x.eligible&&x.saving>0).sort((a,b)=>b.saving-a.saving)[0];
  const orderDiscount=order?.saving||0,subtotal=itemSubtotal-orderDiscount;
- if(order)offers.push({id:order.r.id,name:order.r.name,saving:orderDiscount,scope:'order',productIds:scopeProducts(db,order.r).map(p=>p.id)});
+ if(order){
+  const bought=new Set(items.map(i=>i.id));
+  const productIds=scopeProducts(db,order.r).map(p=>p.id).filter(id=>bought.has(id));
+  offers.push({id:order.r.id,name:order.r.name,saving:orderDiscount,scope:'order',productIds});
+ }
  const coupon=db.coupons.find(c=>c.code.toUpperCase()===code.trim().toUpperCase());
  const discount=coupon?Math.min(subtotal,coupon.type==='percent'?Math.round(subtotal*coupon.value/100):coupon.value):0;
  const result={items:sortProductItems(items),offers,original,itemSubtotal,orderDiscount,subtotal,discount,total:Math.max(0,subtotal-discount),coupon};

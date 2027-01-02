@@ -87,10 +87,24 @@ function eventInfo(info){
 function validEventDay(s){
  return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 }
+// Preserve the original eligibility snapshot, including exclusions and deleted rules.
+function compactSavedOrders(data){
+ function compact(t){
+  if(!t.items.every(i=>typeof i.id==='string'))return;
+  for(const o of t.offers||[]){
+   if(o.scope!=='order'||!Array.isArray(o.productIds))continue;
+   const bought=new Set(t.items.map(i=>i.id));
+   o.productIds=o.productIds.filter(id=>bought.has(id));
+  }
+ }
+ data.transactions.forEach(compact);
+ for(const v of data.voids||[])compact(v.order);
+ return data;
+}
 function readBook(value){
  if(!Array.isArray(value)){
   if(!validateData(value))throw Error('Invalid legacy data');
-  return initialBook(normalizeProducts(value));
+  return initialBook(compactSavedOrders(normalizeProducts(value)));
  }
  const legacy=value[0]===2&&value.length===3,shared=value[0]===5;
  if(!legacy&&(![3,4,5].includes(value[0])||value.length!==(shared?5:4)||!Array.isArray(value[3])||value[3].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Invalid shared design');
@@ -111,7 +125,7 @@ function readBook(value){
    if(ledgers.has(signature))throw Error('Duplicate ledger');
    ledgers.add(signature);
   }
-  const event={id,name,start,end,data:normalizeProducts(data)};
+  const event={id,name,start,end,data:compactSavedOrders(normalizeProducts(data))};
   if(row.length===6)event.info=eventInfo(row[5]);
   return event;
  });

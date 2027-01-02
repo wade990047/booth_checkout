@@ -6,12 +6,12 @@ function importData(droppedFile){
  if(previewMode)return toast(ui('請先結束試用'));
  if(hasUnsavedPageChanges())return toast(ui('請先儲存修改'));
  const input=document.createElement('input');
- input.type='file';input.accept='.json,application/json';
+ input.type='file';input.accept='.json,.gz,application/json,application/gzip,application/x-gzip';
  const snapshot=storageSnapshot;
  const processFile=async file=>{
   if(!file)return;
   try{
-   const {book,assets}=await readPortableBook(JSON.parse(await file.text()));
+   const {book,assets}=await readPortableBook(await decodeBackupFile(file));
    const compare=key=>backupCount(eventBook,key)+' → '+backupCount(book,key);
    if(snapshot!==storageSnapshot||previewMode||hasUnsavedPageChanges()||$('#modal').open){
     return toast(ui('資料已變動，請重新確認'));
